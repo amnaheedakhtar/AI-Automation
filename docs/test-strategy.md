@@ -24,7 +24,7 @@ Execution order on limited time: P0 → P1 → P2. Smoke subset (`@smoke`): AE-0
 ## Approach
 - **Oracles beyond visibility:** fixture vs UI field comparisons, arithmetic on parsed prices, UI vs API set equality, server state after action (API 14).
 - **Negative/edge (≥ 6):** wrong password, unknown email, duplicate signup, zero-result search, missing API parameter, wrong HTTP methods, guest checkout blocked, large quantity, empty cart after removals, duplicate API create.
-- **Isolation:** unique identity per test, API-based setup/teardown, cleanup even on failure, 2 workers.
+- **Isolation:** unique identity per test, API-based setup/teardown, cleanup even on failure, 2 workers locally; in CI 1 worker in sequential batches (smoke → P0 → P1 → P2) with pauses between them.
 - **Layers:** API for data/contract rules, UI for journeys, integration for consistency.
 
 ## Entry / exit criteria

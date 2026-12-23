@@ -12,6 +12,10 @@ on:
         description: 'Optional: FI-02 or FI-03 to run a fault-injection test'
         required: false
         default: ''
+      pause_seconds:
+        description: 'Pause between sequential batches, in seconds (0-600)'
+        required: false
+        default: '120'
   schedule:
     - cron: '0 0 * * *' # 00:00 UTC = 05:00 Asia/Karachi (PKT has no DST). Runs from the default branch only.
 
@@ -22,15 +26,18 @@ concurrency:
 jobs:
   qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60 # one worker + pauses between batches takes longer than a parallel run
     permissions:
       contents: read
     env:
       CI: 'true'
-      PW_WORKERS: '2' # keep load on the public site low
+      # One test at a time and pauses between batches: restrained traffic to the public site
+      # (handout section 4). This lowers request bursts; it does not disguise the browser.
+      PW_WORKERS: '1'
       # Inputs go through env vars, never inlined into scripts (prevents shell injection).
       FAULT_INJECTION: ${{ github.event.inputs.fault_injection }}
       GREP_TAG: ${{ github.event.inputs.grep }}
+      PAUSE_SECONDS: ${{ github.event.inputs.pause_seconds || '120' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,16 +55,78 @@ jobs:
 
       - run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright
-        id: tests
+      # Single run: a tag filter or a fault-injection exercise was requested.
+      - name: Run Playwright (single run)
+        id: single
+        if: env.GREP_TAG != '' || env.FAULT_INJECTION != ''
         run: |
           if [ -n "$FAULT_INJECTION" ]; then
             npx playwright test --project=fault-injection --grep "$FAULT_INJECTION"
-          elif [ -n "$GREP_TAG" ]; then
-            npx playwright test --grep "$GREP_TAG"
           else
-            npx playwright test
+            npx playwright test --grep "$GREP_TAG"
           fi
+
+      # Default (schedule, pull_request, manual run without inputs): sequential batches.
+      # Each test runs exactly once: smoke tests are excluded from the P0/P1/P2 batches.
+      # Each batch writes its own blob report; they are merged into one report afterwards.
+      - name: Batch 1/4 - smoke gate + RCA unit tests
+        id: smoke
+        if: env.GREP_TAG == '' && env.FAULT_INJECTION == ''
+        continue-on-error: true
+        run: |
+          set +e
+          PLAYWRIGHT_BLOB_OUTPUT_FILE=blob-report/1-rca-unit.zip \
+            npx playwright test --project=rca-unit --reporter=list,blob --output=test-results/1-rca-unit
+          unit=$?
+          PLAYWRIGHT_BLOB_OUTPUT_FILE=blob-report/1-smoke.zip \
+            npx playwright test --grep @smoke --reporter=list,blob --output=test-results/1-smoke
+          smoke=$?
+          echo "rca-unit exit=$unit, smoke exit=$smoke"
+          [ "$unit" -eq 0 ] && [ "$smoke" -eq 0 ]
+
+      # Later batches run only if smoke passed. A failing smoke gate usually means the site
+      # is unreachable or blocking; sending more requests would only add load.
+      - name: Pause before P0
+        if: steps.smoke.outcome == 'success'
+        run: bash tools/ci/pause.sh
+
+      - name: Batch 2/4 - P0 (excluding smoke)
+        id: p0
+        if: steps.smoke.outcome == 'success'
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/2-p0.zip
+        run: npx playwright test --grep @P0 --grep-invert @smoke --reporter=list,blob --output=test-results/2-p0
+
+      - name: Pause before P1
+        if: steps.smoke.outcome == 'success'
+        run: bash tools/ci/pause.sh
+
+      - name: Batch 3/4 - P1 (excluding smoke)
+        id: p1
+        if: steps.smoke.outcome == 'success'
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/3-p1.zip
+        run: npx playwright test --grep @P1 --grep-invert @smoke --reporter=list,blob --output=test-results/3-p1
+
+      - name: Pause before P2
+        if: steps.smoke.outcome == 'success'
+        run: bash tools/ci/pause.sh
+
+      - name: Batch 4/4 - P2 (excluding smoke)
+        id: p2
+        if: steps.smoke.outcome == 'success'
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/4-p2.zip
+        run: npx playwright test --grep @P2 --grep-invert @smoke --reporter=list,blob --output=test-results/4-p2
+
+      # Produces the usual playwright-report/, reports/playwright-results.json and reports/junit.xml.
+      - name: Merge batch reports
+        if: always() && hashFiles('blob-report/*.zip') != ''
+        continue-on-error: true
+        run: npx playwright merge-reports --config playwright.merge.config.ts blob-report
 
       # Deterministic, model-free. Must work even when tests crashed.
       - name: Generate deterministic failure bundle
@@ -85,12 +154,25 @@ jobs:
             playwright-report/
             test-results/
             reports/
+            blob-report/
           retention-days: 14
           if-no-files-found: warn
 
       # Status propagation: the job result is the TEST result, never the RCA/AI result.
+      # Batched mode fails if the smoke gate failed or any later batch failed.
       - name: Propagate test outcome
         if: always()
+        env:
+          SINGLE: ${{ steps.single.outcome }}
+          SMOKE: ${{ steps.smoke.outcome }}
+          P0: ${{ steps.p0.outcome }}
+          P1: ${{ steps.p1.outcome }}
+          P2: ${{ steps.p2.outcome }}
         run: |
-          echo "Test step outcome: ${{ steps.tests.outcome }}"
-          if [ "${{ steps.tests.outcome }}" != "success" ]; then exit 1; fi
+          echo "single=$SINGLE smoke=$SMOKE p0=$P0 p1=$P1 p2=$P2"
+          if [ -n "$GREP_TAG" ] || [ -n "$FAULT_INJECTION" ]; then
+            [ "$SINGLE" = "success" ] || exit 1
+          else
+            [ "$SMOKE" = "success" ] || exit 1
+            for o in "$P0" "$P1" "$P2"; do [ "$o" = "success" ] || exit 1; done
+          fi
