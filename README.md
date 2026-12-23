@@ -58,7 +58,10 @@ docs/                              strategy, traceability, architecture, AI poli
 - `schedule: '0 0 * * *'` = 05:00 Asia/Karachi (UTC+5, no DST). Scheduled runs only fire from the **default branch**.
 - PR runs get **no secrets** → RCA uses deterministic mode.
 - Collector + analyzer run with `if: always()` and `continue-on-error`; the final step makes the job status equal the **test** outcome.
-- Artifacts: `playwright-report/`, `test-results/` (traces, screenshots, videos), `reports/` (JSON, JUnit, RCA).
+- **Sequential batches** (schedule, PR, manual run with no inputs): smoke + RCA unit tests → P0 → P1 → P2, one worker, with a pause between batches (`pause_seconds` input, default 120 s, 0–600). Smoke tests are excluded from later batches, so each test runs once. P0–P2 run only if smoke passed; a failing smoke gate usually means the site is unreachable or blocking, so no further requests are sent. The pause is in CI only (`tools/ci/pause.sh`); test code never uses fixed sleeps. Purpose: restrained traffic to a public site, not a way around its bot protection.
+- Each batch writes a blob report; `playwright merge-reports --config playwright.merge.config.ts` combines them into the usual HTML/JSON/JUnit files, so RCA works unchanged.
+- A `grep` or `fault_injection` input runs a single ordinary run instead of the batches.
+- Artifacts: `playwright-report/`, `test-results/` (traces, screenshots, videos), `reports/` (JSON, JUnit, RCA), `blob-report/` (per-batch reports; RCA evidence paths point into `blob-report/resources/`).
 - Setup: Settings → Secrets → Actions → `AI_API_KEY` (optional); Variables → `AI_PROVIDER`, `AI_MODEL`.
 
 ## Test data & isolation
@@ -66,7 +69,8 @@ Each test creates its own `@example.com` user via API 11 (or via UI when that is
 
 ## Limitations
 - Third-party public site: data, markup and API wrappers may change — see `docs/assumptions-log.md`.
-- Chromium only, 2 workers, to keep load low.
+- Chromium only, to keep load low: 2 workers locally, 1 worker plus pauses between batches in CI.
+- The site's bot check blocks automated browsers from some networks (local runs on 2026-12-15; some full CI runs). Batching lowers the chance of tripping it but cannot prevent it.
 - Ad/analytics hosts are blocked to reduce noise.
 - Invoice amount is asserted only when parseable.
 - RCA rules are heuristics; every record is a hypothesis needing human review.
