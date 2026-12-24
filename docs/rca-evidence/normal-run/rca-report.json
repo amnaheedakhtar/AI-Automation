@@ -1,0 +1,164 @@
+{
+  "run": {
+    "generatedAt": "2026-12-24T14:50:25.285Z",
+    "commitSha": "26610f522a0ab0202cdfadf76a44c1c8c052da89",
+    "branch": "fault/fi-01-wrong-cart-total",
+    "event": "pull_request",
+    "runUrl": "https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51607053100",
+    "baseRef": "HEAD~1",
+    "changedFiles": [],
+    "reportFound": true,
+    "stats": {
+      "startTime": "2026-12-24T14:42:40.967Z",
+      "duration": 462701.4450683594,
+      "expected": 45,
+      "skipped": 2,
+      "unexpected": 0,
+      "flaky": 1,
+      "durationMs": 462701
+    }
+  },
+  "mode": "deterministic only — no AI_API_KEY (model-free fallback)",
+  "summary": {
+    "failures": 1,
+    "byClassification": {
+      "ENVIRONMENT_OR_NETWORK": 1
+    }
+  },
+  "records": [
+    {
+      "scenario_id": "AE-14",
+      "test": "ui/cart.spec.ts > Cart > AE-14 guest cart persists after login",
+      "location": "tests/ui/cart.spec.ts:66",
+      "classification": "ENVIRONMENT_OR_NETWORK",
+      "confidence": 0.7,
+      "status": "HYPOTHESIS_PENDING_REVIEW",
+      "business_severity": "high",
+      "symptom": "Error: AE-14 [P0] same items after login",
+      "first_failure": "tests/ui/cart.spec.ts:81",
+      "evidence": [
+        {
+          "type": "trace",
+          "path": "blob-report/resources/d0d3444faf409d07a53319917e0e2f58bd7b2b3e.zip"
+        },
+        {
+          "type": "screenshot",
+          "path": "blob-report/resources/32efac8bf022447a100c0960f7347346da75f7f7.png"
+        },
+        {
+          "type": "video",
+          "path": "blob-report/resources/0cf8391298e312d8c87935b189448603534a3109.webm"
+        },
+        {
+          "type": "failing-assertion",
+          "path": "tests/ui/cart.spec.ts:81"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "http-error",
+          "detail": "GET https://automationexercise.com/get_product_picture/11 -> 503"
+        },
+        {
+          "type": "http-error",
+          "detail": "GET https://automationexercise.com/get_product_picture/5 -> 503"
+        },
+        {
+          "type": "http-error",
+          "detail": "GET https://automationexercise.com/get_product_picture/8 -> 503"
+        },
+        {
+          "type": "http-error",
+          "detail": "GET https://automationexercise.com/get_product_picture/14 -> 503"
+        },
+        {
+          "type": "http-error",
+          "detail": "GET https://automationexercise.com/get_product_picture/20 -> 503"
+        },
+        {
+          "type": "retry",
+          "detail": "passed on retry after 1 failure(s)"
+        }
+      ],
+      "hypotheses": [
+        {
+          "category": "ENVIRONMENT_OR_NETWORK",
+          "score": 0.8,
+          "evidence_for": [
+            "15 first-party request failure(s) in rca-evidence",
+            "20 first-party HTTP 5xx response(s)"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "TIMING_OR_FLAKINESS",
+          "score": 0.75,
+          "evidence_for": [
+            "failed then passed on retry (2 attempts)"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "PRODUCT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "network failures present: symptom may be downstream of transport failure",
+            "same test passed on retry with no code change: intermittent, not a deterministic product failure"
+          ]
+        },
+        {
+          "category": "LOCATOR_OR_UI_CHANGE",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "element missing is explained by failed request"
+          ]
+        },
+        {
+          "category": "TEST_SCRIPT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "no test/src file changed in this diff",
+            "passed on retry: a script defect would fail deterministically"
+          ]
+        }
+      ],
+      "alternatives": [
+        "TIMING_OR_FLAKINESS (0.75)"
+      ],
+      "validation": "Re-run isolated (npx playwright test tests/ui/cart.spec.ts:66 --project=ui --repeat-each=3 --retries=0); open trace (npx playwright show-trace blob-report/resources/d0d3444faf409d07a53319917e0e2f58bd7b2b3e.zip); compare with diff HEAD~1..HEAD.",
+      "reproduction": "npx playwright test tests/ui/cart.spec.ts:66 --project=ui --repeat-each=3 --retries=0",
+      "recommended_action": "Inspect request failures; re-run when the site/network is healthy; do not file a product defect.",
+      "owner": "CI/infra owner",
+      "injected_fault": null,
+      "ai": {
+        "mode": "deterministic-only",
+        "agreement": "not-applicable"
+      },
+      "flags": [
+        "CLOSE_COMPETING_HYPOTHESIS"
+      ],
+      "requires_human_approval": true
+    }
+  ]
+}

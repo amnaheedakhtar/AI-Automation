@@ -1,0 +1,144 @@
+{
+  "run": {
+    "generatedAt": "2026-12-24T14:35:59.257Z",
+    "commitSha": "9fbe559dac431c854cf929b3ed26371c2dd3fdda",
+    "branch": "fault/fi-01-wrong-cart-total",
+    "event": "pull_request",
+    "runUrl": "https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51605880321",
+    "baseRef": "HEAD~1",
+    "changedFiles": [
+      "tests/ui/cart.spec.ts"
+    ],
+    "reportFound": true,
+    "stats": {
+      "startTime": "2026-12-24T14:35:35.636Z",
+      "duration": 22055.485107421875,
+      "expected": 15,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0,
+      "durationMs": 22055
+    }
+  },
+  "mode": "deterministic only — no AI_API_KEY (model-free fallback)",
+  "summary": {
+    "failures": 1,
+    "byClassification": {
+      "TEST_SCRIPT_DEFECT": 1
+    }
+  },
+  "records": [
+    {
+      "scenario_id": "AE-12",
+      "test": "ui/cart.spec.ts > Cart > AE-12 quantity calculation from product detail",
+      "location": "tests/ui/cart.spec.ts:24",
+      "classification": "TEST_SCRIPT_DEFECT",
+      "confidence": 0.75,
+      "status": "HYPOTHESIS_PENDING_REVIEW",
+      "business_severity": "high",
+      "symptom": "Error: AE-12 [P0] total = unit price x quantity | Expected: 2500 | Received: 2000",
+      "first_failure": "tests/ui/cart.spec.ts:35",
+      "evidence": [
+        {
+          "type": "trace",
+          "path": "blob-report/resources/96422f6891b3a1a5d549f74371e93f3bcd39aa42.zip"
+        },
+        {
+          "type": "screenshot",
+          "path": "blob-report/resources/6968d1f1c83c67f848dfda31621e9e0320e0ccaf.png"
+        },
+        {
+          "type": "video",
+          "path": "blob-report/resources/af2af8b23ee7fbe7f01f64cf2524852610465d88.webm"
+        },
+        {
+          "type": "failing-assertion",
+          "path": "tests/ui/cart.spec.ts:35"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "code-diff",
+          "detail": "test/src files changed since base ref (see run.changedFiles)"
+        }
+      ],
+      "hypotheses": [
+        {
+          "category": "TEST_SCRIPT_DEFECT",
+          "score": 0.85,
+          "evidence_for": [
+            "value assertion failed and failing spec tests/ui/cart.spec.ts changed since HEAD~1"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "ENVIRONMENT_OR_NETWORK",
+          "score": 0.8,
+          "evidence_for": [
+            "1 first-party request failure(s) in rca-evidence"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "PRODUCT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "network failures present: symptom may be downstream of transport failure",
+            "test code changed in this diff; script change is the simpler explanation"
+          ]
+        },
+        {
+          "category": "LOCATOR_OR_UI_CHANGE",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "element missing is explained by failed request"
+          ]
+        },
+        {
+          "category": "TIMING_OR_FLAKINESS",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "failed consistently across 2 attempts"
+          ]
+        }
+      ],
+      "alternatives": [
+        "ENVIRONMENT_OR_NETWORK (0.8)"
+      ],
+      "validation": "Re-run isolated (npx playwright test tests/ui/cart.spec.ts:24 --project=ui --repeat-each=3 --retries=0); open trace (npx playwright show-trace blob-report/resources/96422f6891b3a1a5d549f74371e93f3bcd39aa42.zip); compare with diff HEAD~1..HEAD.",
+      "reproduction": "npx playwright test tests/ui/cart.spec.ts:24 --project=ui --repeat-each=3 --retries=0",
+      "recommended_action": "Review the diff of the failing spec/page object; propose a minimal patch on a branch; prove pass after fix.",
+      "owner": "QA automation engineer",
+      "injected_fault": null,
+      "ai": {
+        "mode": "deterministic-only",
+        "agreement": "not-applicable"
+      },
+      "flags": [
+        "CLOSE_COMPETING_HYPOTHESIS"
+      ],
+      "requires_human_approval": true
+    }
+  ]
+}

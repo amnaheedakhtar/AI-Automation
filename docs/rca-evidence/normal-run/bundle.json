@@ -1,0 +1,330 @@
+{
+  "run": {
+    "generatedAt": "2026-12-24T14:50:25.285Z",
+    "commitSha": "26610f522a0ab0202cdfadf76a44c1c8c052da89",
+    "branch": "fault/fi-01-wrong-cart-total",
+    "event": "pull_request",
+    "runUrl": "https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51607053100",
+    "baseRef": "HEAD~1",
+    "changedFiles": [],
+    "reportFound": true,
+    "stats": {
+      "startTime": "2026-12-24T14:42:40.967Z",
+      "duration": 462701.4450683594,
+      "expected": 45,
+      "skipped": 2,
+      "unexpected": 0,
+      "flaky": 1,
+      "durationMs": 462701
+    }
+  },
+  "failures": [
+    {
+      "id": "tests/ui/cart.spec.ts:66:ui",
+      "title": "AE-14 guest cart persists after login",
+      "titlePath": [
+        "ui/cart.spec.ts",
+        "Cart",
+        "AE-14 guest cart persists after login"
+      ],
+      "file": "tests/ui/cart.spec.ts",
+      "line": 66,
+      "project": "ui",
+      "scenarioIds": [
+        "AE-14"
+      ],
+      "risk": "P0",
+      "outcome": "flaky",
+      "attempts": 2,
+      "passedOnRetry": true,
+      "firstError": {
+        "message": "Error: AE-14 [P0] same items after login\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 5\n+ Received  + 1\n\n- Array [\n-   \"Grunt Blue Slim Fit Jeans\",\n-   \"Regular Fit Straight Jeans\",\n-   \"Soft Stretch Jeans\",\n- ]\n+ Array []",
+        "stack": "Error: AE-14 [P0] same items after login\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 5\n+ Received  + 1\n\n- Array [\n-   \"Grunt Blue Slim Fit Jeans\",\n-   \"Regular Fit Straight Jeans\",\n-   \"Soft Stretch Jeans\",\n- ]\n+ Array []\n    at /home/runner/work/AI-Automation/AI-Automation/tests/ui/cart.spec.ts:81:56",
+        "location": "tests/ui/cart.spec.ts:81"
+      },
+      "artifacts": {
+        "trace": "blob-report/resources/d0d3444faf409d07a53319917e0e2f58bd7b2b3e.zip",
+        "screenshot": "blob-report/resources/32efac8bf022447a100c0960f7347346da75f7f7.png",
+        "video": "blob-report/resources/0cf8391298e312d8c87935b189448603534a3109.webm",
+        "other": [
+          "blob-report/resources/3fd98c064ecd3fabc6b11bde85cf48c0beacff28.md"
+        ]
+      },
+      "evidence": {
+        "scenario": [
+          "@AE-14",
+          "@P0"
+        ],
+        "pageUrlAtFailure": "https://automationexercise.com/view_cart",
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()",
+          "Failed to load resource: the server responded with a status of 503 ()"
+        ],
+        "requestFailures": [
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/1",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/2",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/3",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/4",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/6",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/7",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/13",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/18",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/22",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/28",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/31",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/38",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/40",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/42",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/43",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          }
+        ],
+        "httpErrors": [
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/11",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/5",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/8",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/14",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/20",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/21",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/16",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/19",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/15",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/12",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/23",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/41",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/30",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/33",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/37",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/39",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/29",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/24",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/get_product_picture/35",
+            "method": "GET"
+          },
+          {
+            "status": 503,
+            "url": "https://automationexercise.com/view_cart",
+            "method": "GET"
+          }
+        ],
+        "annotations": []
+      },
+      "annotations": []
+    }
+  ]
+}

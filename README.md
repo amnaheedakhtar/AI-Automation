@@ -64,6 +64,20 @@ docs/                              strategy, traceability, architecture, AI poli
 - Artifacts: `playwright-report/`, `test-results/` (traces, screenshots, videos), `reports/` (JSON, JUnit, RCA), `blob-report/` (per-batch reports; RCA evidence paths point into `blob-report/resources/`).
 - Setup: Settings → Secrets → Actions → `AI_API_KEY` (optional); Variables → `AI_PROVIDER`, `AI_MODEL`.
 
+## Submission documents
+| Document | Contents |
+|---|---|
+| [docs/test-strategy.md](docs/test-strategy.md) | Scope, priorities, tags, CI batching |
+| [docs/traceability.csv](docs/traceability.csv) | Scenario → test → status (from run 51607053100) |
+| [docs/architecture.md](docs/architecture.md) | Framework, RCA agent and CI run flow diagrams |
+| [docs/assumptions-log.md](docs/assumptions-log.md) | Site behaviour assumed vs. observed |
+| [docs/fault-injection.md](docs/fault-injection.md) | FI-01, FI-02 records with reviewer decisions |
+| [docs/rca-evidence/](docs/rca-evidence/) | Original RCA bundles and reports from three CI runs |
+| [docs/scorecard.md](docs/scorecard.md) | Quality metrics and mandatory gate checklist |
+| [docs/ai-policy.md](docs/ai-policy.md) | Where AI is used, model choice, guardrails |
+| [docs/security-controls.md](docs/security-controls.md) | Prompt-injection, redaction and schema controls with tests |
+| [docs/prompt-log.md](docs/prompt-log.md) | AI-assisted changes and human decisions |
+
 ## Test data & isolation
 Each test creates its own `@example.com` user via API 11 (or via UI when that is the scenario) and deletes it via API 12 in teardown, even on failure (`cleanup-log` attachment). Payment data is the dummy test card. No shared accounts.
 
