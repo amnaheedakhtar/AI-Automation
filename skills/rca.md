@@ -16,15 +16,17 @@ Distinguish the **first failure** from downstream symptoms: a missing modal afte
 | Category | Required signal |
 |---|---|
 | TEST_SCRIPT_DEFECT | assertion/locator failure **and** failing spec or page object changed in diff; fails deterministically |
-| LOCATOR_OR_UI_CHANGE | element not found, no code change, no request failures |
-| ENVIRONMENT_OR_NETWORK | first-party request failure, net::ERR_*, 5xx, runner/browser setup failure |
+| LOCATOR_OR_UI_CHANGE | element not found, no code change, no request failures, and the site served the real page (no block) |
+| ENVIRONMENT_OR_NETWORK | first-party request failure, net::ERR_*, 5xx, runner/browser setup failure; **site block** (0.9): HTTP 403/429/503 on a page or API, or the site's verification / "queue full" page (fixture `blockPage` marker) |
 | TIMING_OR_FLAKINESS | passed on retry, or test-controlled delay (FI-03) |
 | TEST_DATA_OR_STATE | data conflict (account exists, fixture setup failed) |
 | THIRD_PARTY_DEPENDENCY | only third-party requests failing |
 | PRODUCT_DEFECT | value assertion fails, code/network/data ruled out **and** confirmed by isolated re-run + manual check. Auto-confidence capped at 0.45 |
 | UNKNOWN | best hypothesis below 0.5, or evidence missing |
 
-Injected faults (annotation `fault-injection`) can **never** be PRODUCT_DEFECT.
+Injected faults (annotation `fault-injection`) can **never** be PRODUCT_DEFECT; their recommended action is "expected failure, no fix needed".
+
+Failed image, font, style and media requests (and 5xx on them) are page noise and are not counted as network evidence.
 
 ## JSON schema
 `tools/rca/rca-record.schema.json`. Every record contains ranked hypotheses with `evidence_for` / `evidence_against`, alternatives, validation command, owner and `requires_human_approval: true`.

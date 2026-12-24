@@ -18,7 +18,7 @@ Fill from real runs only (`reports/`, CI artifacts, `reports/stability/summary.j
 ## Smoke run 2 triage (51615726528)
 - **Symptom:** all 7 smoke tests failed on both attempts. API calls: `returned non-JSON body (HTTP 403)` with an empty body; UI: `GET /products -> 403`, screenshots are blank white pages.
 - **Cause:** the public site refused requests from that CI runner (HTTP 403). Same commit `eb8a23f` passed 4 minutes before (run 1) and 2 minutes after (run 3). Classification: `ENVIRONMENT_OR_NETWORK`. Not a test or product defect.
-- **RCA accuracy on this run:** 3 / 7 correct. API-1, API-7, AE-02 -> `ENVIRONMENT_OR_NETWORK` 0.55 (correct). AE-06, AE-07, AE-11, AE-12 -> `LOCATOR_OR_UI_CHANGE` 0.6 (wrong: the page never loaded). The rules score 5xx responses and failed requests but not a 403 on the main document. Fix planned (RCA rule for 403, bot-check page, "queue full" 503, non-JSON API replies).
+- **RCA accuracy on this run:** 3 / 7 correct. API-1, API-7, AE-02 -> `ENVIRONMENT_OR_NETWORK` 0.55 (correct). AE-06, AE-07, AE-11, AE-12 -> `LOCATOR_OR_UI_CHANGE` 0.6 (wrong: the page never loaded). The rules score 5xx responses and failed requests but not a 403 on the main document. Fixed in `6fbb76d`: replaying this run's bundle now gives 7 / 7 `ENVIRONMENT_OR_NETWORK` 0.9.
 
 ## Mandatory gate checklist
 - [x] Reproducible repo (`npm ci && npm test` works from README): reproduced in CI from a clean checkout on every run (`npm ci`, `npm run check`, Playwright install, tests). Local runs complete `npm ci`, `npm run check` and the 15 offline RCA/security tests; local site tests are blocked by the site's bot check from this network (site-related blocker, evidenced in `docs/assumptions-log.md` row 12)
