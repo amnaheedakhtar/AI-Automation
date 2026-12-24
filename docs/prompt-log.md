@@ -31,6 +31,43 @@ Good candidates from this project:
   - Tests comparing two parsed prices (e.g. AE-11) passed by accident because both sides were wrong by the same factor.
   - RCA (deterministic mode) gave 3 failures **UNKNOWN 0.45** with a human-review flag — acceptable. It gave AE-17 **ENVIRONMENT_OR_NETWORK 0.8**, which is wrong: the true class is **TEST_SCRIPT_DEFECT**. The rules had no way to tell that a shared helper was at fault, because the defect was already present in the baseline commit, so "no src/test file changed" ruled out script defect.
   - Confirmed this was not the planted FI-01 fault (FI-01 edits `tests/ui/cart.spec.ts`, not `money.ts`).
-- **What I changed and why:** `parsePrice` now matches `/\d[\d,]*(?:\.\d+)?/` and removes thousands commas: `"Rs. 500"` → 500, `"Rs. 1,500"` → 1500, text with no number still throws. Checked against those inputs; `npm run check` and the 9 RCA unit tests pass. Pending: GitHub re-run to confirm the 4 UI tests.
+- **What I changed and why:** `parsePrice` now matches `/\d[\d,]*(?:\.\d+)?/` and removes thousands commas: `"Rs. 500"` → 500, `"Rs. 1,500"` → 1500, text with no number still throws. Checked against those inputs; `npm run check` and the 9 RCA unit tests pass. Confirmed in CI: AE-12 ×2, AE-15 and AE-17 all passed in run https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51607053100 (2026-12-24).
+- **Process note:** this fix was pushed straight to `main`. On re-reading handout §13 (agent edits go to a separate branch), every later change went through a branch and a pull request.
 - **Evidence (file / commit / run):** `src/utils/money.ts`; defect present in commit `78e6063`, fixed in `282dc55`; CI run https://github.com/amnaheedakhtar/AutomationAssignment/actions/runs/50247500325 (in the earlier repository, where this history was first pushed) (`reports/rca/rca-summary.md` in its artifact).
-- **Decision:** accepted / modified / rejected — reviewer:
+- **Decision:** accepted (fix committed and pushed on request, 2026-12-18) — reviewer: Naheed Akhtar
+
+### #2 — Sequential CI batches: my design, adjusted by the AI
+- **Date / tool / model:** 2026-12-23 / Claude Code (VS Code) / Claude Opus 5.5
+- **Prompt (sanitised):** "What if we run the code in batches like Smoke -> P0 -> P1 -> P2, with one main worker doing them one after another, and some time delay in between?" Context: full CI runs failed intermittently while `@smoke`, `@P0`, `@P1`, `@P2` runs passed separately.
+- **AI output (summary):** Agreed the idea fits handout §4 (restrained traffic) and does not disguise the browser. Proposed three changes to my plan: (1) smoke overlaps P0/P1 (6 of 7 smoke tests are P0, 1 is P1), so later batches exclude `@smoke` and each test runs once; (2) each batch would overwrite the previous report, so each writes a blob report and `playwright merge-reports` combines them for the RCA; (3) the pause belongs in the workflow, not in test code, because §4 forbids fixed sleeps in tests. Added a smoke gate (later batches skipped if smoke fails) and a 60-minute job limit.
+- **Problem found:** During its own local trial the AI found the merged report used `ui/…` paths instead of `tests/ui/…`, which would stop the RCA matching failing files to the diff. Fixed by setting `testDir: './tests'` in `playwright.merge.config.ts` before committing.
+- **What I changed and why:** Accepted the modified design. Verified that the batches cover all 48 tests with no duplicates, `npm run check` passes, and the pause script rejects non-numeric input.
+- **Evidence (file / commit / run):** `.github/workflows/playwright.yml`, `playwright.merge.config.ts`, `tools/ci/pause.sh`; commit `d843830`; full batched run https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51607053100: 45 passed, 1 flaky, 2 skipped.
+- **Decision:** modified (my proposal + AI adjustments), merged via PR — reviewer: Naheed Akhtar
+
+### #3 — Questioned the AI's worker count against the handout
+- **Date / tool / model:** 2026-12-23 / Claude Code (VS Code) / Claude Opus 5.5
+- **Prompt (sanitised):** "Did you change the worker to 1?" then "But does my document allow me to use 2 workers?"
+- **AI output (summary):** CI was set to `PW_WORKERS: '1'`; local default stays 2 (`config/env.ts`). Quoted handout §4: it asks for a "low worker count" and allows safe parallelism (isolated users, per-worker fixtures), but sets no number, so 1 and 2 both comply.
+- **Problem found:** None in the code. I wanted the choice justified by the handout rather than taken on trust.
+- **What I changed and why:** Kept 1 worker in CI and 2 locally. Reason: 1 worker is the only CI setting that produced fully green runs, and it is the most defensible reading of "restrained traffic". Documented in `README.md` (Limitations) and `docs/test-strategy.md`.
+- **Evidence (file / commit / run):** `.github/workflows/playwright.yml` (`PW_WORKERS: '1'`), `config/env.ts`; commit `d843830`.
+- **Decision:** accepted — reviewer: Naheed Akhtar
+
+### #4 — Rejected the RCA's runner-up hypothesis in FI-01
+- **Date / tool / model:** 2026-12-24 / Claude Code (VS Code) / Claude Opus 5.5; RCA in deterministic mode (no model)
+- **Prompt (sanitised):** "before report downloaded" — review the FI-01 RCA for PR run 51605880321.
+- **AI output (summary):** RCA classified AE-12 as `TEST_SCRIPT_DEFECT` 0.75 (expected 2500, received 2000, failing line `tests/ui/cart.spec.ts:35` changed in the diff). Confidence was cut from 0.85 because `ENVIRONMENT_OR_NETWORK` scored 0.8 as a close competitor.
+- **Problem found:** The 0.8 rested on a single first-party request failure, `GET /get_product_picture/1 -> net::ERR_ABORTED`: an image the browser dropped while navigating. It cannot affect a cart total. Rule weakness: any first-party request failure scores 0.8, whatever its type or relevance.
+- **What I changed and why:** Accepted the main verdict and rejected the runner-up in the FI-01 evidence record. Approved the minimal fix (revert `b0c4675`). Rule fix (ignore aborted image/asset requests) is planned, not yet made.
+- **Evidence (file / commit / run):** `docs/fault-injection.md` (FI-01); fault `92d5f30`, fix `b0c4675`; before https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51605880321, after https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51607053100.
+- **Decision:** accepted `TEST_SCRIPT_DEFECT`, rejected `ENVIRONMENT_OR_NETWORK` runner-up — reviewer: Naheed Akhtar
+
+### #5 — RCA labels a blocked site as a UI change
+- **Date / tool / model:** 2026-12-24 / Claude Code (VS Code) / Claude Opus 5.5; RCA in deterministic mode (no model)
+- **Prompt (sanitised):** Three smoke runs reported: "First run: Pass. Second run: Fail. Third run: Pass."
+- **AI output (summary):** Triage of run 51615726528: all 7 smoke tests failed on both attempts; API calls got HTTP 403 with an empty body, UI page loads got `GET /products -> 403`, screenshots are blank. The same commit `eb8a23f` passed 4 minutes before and 2 minutes after. Cause: the site refused that CI runner (`ENVIRONMENT_OR_NETWORK`).
+- **Problem found:** The RCA got 3 of 7 right (API-1, API-7, AE-02 as `ENVIRONMENT_OR_NETWORK` 0.55) and 4 wrong: AE-06, AE-07, AE-11, AE-12 as `LOCATOR_OR_UI_CHANGE` 0.6, although the page never loaded. The rules score 5xx responses and failed requests but not a 403 on the main page, and do not recognise the site's verification or "queue full" pages. The same mislabel occurred on 2026-12-23 when the verification page blocked a run.
+- **What I changed and why:** Rejected the `LOCATOR_OR_UI_CHANGE` labels and recorded the run as a triaged site block in `docs/scorecard.md`, so the smoke stability gate is met by "document and triage" rather than ignored. RCA rule fix (403, verification page, "queue full" 503, non-JSON API bodies -> `ENVIRONMENT_OR_NETWORK`) is planned, not yet made.
+- **Evidence (file / commit / run):** `docs/scorecard.md` (smoke run 2 triage), `docs/assumptions-log.md` row 12; run https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51615726528; passes on the same commit https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51615336658, https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51616354838, https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51616909962.
+- **Decision:** rejected 4 of 7 classifications; rule fix pending — reviewer: Naheed Akhtar
