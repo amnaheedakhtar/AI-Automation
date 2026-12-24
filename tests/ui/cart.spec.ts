@@ -32,7 +32,7 @@ test.describe('Cart', () => {
     const [line] = await cart.readLines();
     expect(line.name, 'AE-12 [P0] item name').toBe(item.name);
     expect(line.quantity, 'AE-12 [P0] cart quantity').toBe(CART_QUANTITY);
-    expect(line.total, 'AE-12 [P0] total = unit price x quantity').toBe(lineTotal(item.price, CART_QUANTITY + 1)); // FI-01 injected script fault
+    expect(line.total, 'AE-12 [P0] total = unit price x quantity').toBe(lineTotal(item.price, CART_QUANTITY));
   });
 
   test('AE-12 boundary: large but site-accepted quantity', { tag: ['@AE-12', '@P1', '@edge'] }, async ({ products, detail, cart }) => {
