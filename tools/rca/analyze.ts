@@ -38,6 +38,16 @@ const ACTION: Record<Category, string> = {
   UNKNOWN: 'Insufficient evidence. Re-run isolated with trace, inspect artifacts, and classify manually.',
 };
 
+export function recommendedAction(c: Category, s: Signals): string {
+  if (s.injectedFault) {
+    return `Expected failure: test-controlled fault injection (${s.injectedFault}). No fix and no re-run needed; confirm the classification and record the decision in docs/fault-injection.md.`;
+  }
+  if (c === 'ENVIRONMENT_OR_NETWORK' && s.siteBlocked) {
+    return 'The site blocked or refused this runner. Do not change the test; re-run later with low traffic and record it as a site-related blocker with this evidence.';
+  }
+  return ACTION[c];
+}
+
 function severity(f: FailureItem, c: Category): RcaRecord['business_severity'] {
   if (c === 'PRODUCT_DEFECT' && f.risk === 'P0') return 'critical';
   return f.risk === 'P0' ? 'high' : f.risk === 'P1' ? 'medium' : 'low';
@@ -127,8 +137,8 @@ async function analyzeOne(f: FailureItem, bundle: Bundle, cfg: ReturnType<typeof
     alternatives,
     validation: `Re-run isolated (${reproduce}); open trace (npx playwright show-trace ${f.artifacts.trace ?? '<trace.zip>'}); compare with diff ${bundle.run.baseRef}..HEAD.`,
     reproduction: reproduce,
-    recommended_action: ACTION[classification],
-    owner: OWNER[classification],
+    recommended_action: recommendedAction(classification, signals),
+    owner: signals.injectedFault ? 'QA automation engineer (reviewer)' : OWNER[classification],
     injected_fault: signals.injectedFault,
     ai,
     flags,

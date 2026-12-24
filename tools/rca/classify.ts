@@ -23,6 +23,10 @@ export interface Signals {
   passedOnRetry: boolean;
   dataConflict: boolean;
   nonJsonApi: boolean;
+  /** Reason the site blocked or refused the runner (block page, 403/429/503 on a page or API), else null. */
+  siteBlocked: string | null;
+  /** Failed requests for images, fonts, styles or media: page noise, not evidence. */
+  staticRequestFailures: number;
   testFileChanged: boolean;
   testCodeChanged: boolean;
   pageObjectChanged: boolean;
@@ -30,9 +34,29 @@ export interface Signals {
   hasScreenshot: boolean;
 }
 
+/** Requests that only decorate a page; their failure cannot explain an assertion. */
+const STATIC_TYPES = new Set(['image', 'font', 'stylesheet', 'media']);
+const STATIC_URL = /\/get_product_picture\/|\.(png|jpe?g|gif|svg|webp|ico|css|js|woff2?|ttf)(\?|$)/i;
+const isStatic = (r: { url: string; resourceType?: string }) =>
+  r.resourceType ? STATIC_TYPES.has(r.resourceType) : STATIC_URL.test(r.url);
+/** Statuses a site uses to refuse, rate-limit or shed load. */
+const BLOCK_STATUS = new Set([403, 429, 503]);
+
+function siteBlockReason(f: FailureItem, text: string): string | null {
+  const marker = f.evidence?.blockPage;
+  if (marker === 'verification') return 'site served its bot-verification page ("request is being verified")';
+  if (marker === 'queue-full') return 'site served its overload page ("under heavy load / queue full")';
+  const api = text.match(/non-JSON body \(HTTP (\d{3})\)/i);
+  if (api && BLOCK_STATUS.has(Number(api[1]))) return `API answered HTTP ${api[1]} instead of JSON (site refused or shed the request)`;
+  const page = (f.evidence?.httpErrors ?? []).find((h) => BLOCK_STATUS.has(h.status) && !isStatic(h));
+  if (page) return `site answered HTTP ${page.status} for ${page.method} ${page.url}`;
+  return null;
+}
+
 export function extractSignals(f: FailureItem, run: RunMeta): Signals {
   const text = `${f.firstError.message}\n${f.firstError.stack}`;
-  const req = f.evidence?.requestFailures ?? [];
+  const all = f.evidence?.requestFailures ?? [];
+  const req = all.filter((r) => !isStatic(r));
   const changed = run.changedFiles;
   const fi = f.annotations.find((a) => a.type === 'fault-injection');
   return {
@@ -48,12 +72,14 @@ export function extractSignals(f: FailureItem, run: RunMeta): Signals {
     netError: /net::ERR_|ECONNRESET|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|socket hang up|ECONNREFUSED/i.test(text),
     firstPartyRequestFailures: req.filter((r) => r.firstParty).length,
     thirdPartyRequestFailures: req.filter((r) => !r.firstParty).length,
-    firstParty5xx: (f.evidence?.httpErrors ?? []).filter((h) => h.status >= 500).length,
+    firstParty5xx: (f.evidence?.httpErrors ?? []).filter((h) => h.status >= 500 && !isStatic(h)).length,
     testTimeout: /Test timeout of \d+ms exceeded/i.test(text),
     infraSetup: /Executable doesn't exist|browserType\.launch|Failed to launch|playwright install|ENOSPC|out of memory/i.test(text),
     passedOnRetry: f.passedOnRetry,
     dataConflict: /already exist|fixture: create account/i.test(text),
     nonJsonApi: /non-JSON body/i.test(text),
+    siteBlocked: siteBlockReason(f, text),
+    staticRequestFailures: all.length - req.length,
     testFileChanged: changed.includes(f.file),
     testCodeChanged: changed.some((c) => /^(tests|src)\//.test(c)),
     pageObjectChanged: changed.some((c) => /^src\/pages\//.test(c)),
@@ -83,17 +109,18 @@ export function classify(f: FailureItem, run: RunMeta): { signals: Signals; hypo
   if (s.firstParty5xx > 0) add('ENVIRONMENT_OR_NETWORK', 0.65, `${s.firstParty5xx} first-party HTTP 5xx response(s)`);
   if (s.infraSetup) add('ENVIRONMENT_OR_NETWORK', 0.8, 'runner/browser setup failure before the test logic ran');
   if (s.nonJsonApi) add('ENVIRONMENT_OR_NETWORK', 0.55, 'API returned non-JSON body (outage page or wrapper change)');
+  if (s.siteBlocked) add('ENVIRONMENT_OR_NETWORK', 0.9, s.siteBlocked);
 
   // --- Script defect: code changed + assertion on values ---
   if (s.valueMismatch && s.testFileChanged) add('TEST_SCRIPT_DEFECT', 0.85, `value assertion failed and failing spec ${f.file} changed since ${run.baseRef}`);
   else if (s.valueMismatch && s.testCodeChanged) add('TEST_SCRIPT_DEFECT', 0.6, 'value assertion failed and test/src code changed in this diff');
-  if (s.locatorTimeout && (s.testFileChanged || s.pageObjectChanged) && s.firstPartyRequestFailures === 0 && !s.netError) {
+  if (s.locatorTimeout && (s.testFileChanged || s.pageObjectChanged) && s.firstPartyRequestFailures === 0 && !s.netError && !s.siteBlocked) {
     add('TEST_SCRIPT_DEFECT', 0.7, `locator timeout and ${s.testFileChanged ? `failing spec ${f.file}` : 'page objects'} changed in this diff`);
     add('LOCATOR_OR_UI_CHANGE', 0.4, 'element not found — could also be a site change coinciding with the commit');
   }
 
   // --- Locator / UI change ---
-  if (s.locatorTimeout && !s.testCodeChanged && s.firstPartyRequestFailures === 0) {
+  if (s.locatorTimeout && !s.testCodeChanged && s.firstPartyRequestFailures === 0 && !s.siteBlocked) {
     add('LOCATOR_OR_UI_CHANGE', 0.6, 'element not found / locator timeout with no code change and no request failures');
   }
 
@@ -111,7 +138,7 @@ export function classify(f: FailureItem, run: RunMeta): { signals: Signals; hypo
   }
 
   // --- Product defect: only a capped, low-confidence hypothesis ---
-  if (s.valueMismatch && !s.testCodeChanged && s.firstPartyRequestFailures === 0 && !s.netError) {
+  if (s.valueMismatch && !s.testCodeChanged && s.firstPartyRequestFailures === 0 && !s.netError && !s.siteBlocked) {
     add('PRODUCT_DEFECT', PRODUCT_DEFECT_CAP, 'value assertion failed with no code change and no network evidence — needs isolated re-run and manual check');
   }
 
@@ -119,6 +146,13 @@ export function classify(f: FailureItem, run: RunMeta): { signals: Signals; hypo
   if (s.firstPartyRequestFailures > 0 || s.netError) {
     against('PRODUCT_DEFECT', 'network failures present: symptom may be downstream of transport failure');
     against('LOCATOR_OR_UI_CHANGE', 'element missing is explained by failed request');
+  }
+  if (s.siteBlocked) {
+    against('LOCATOR_OR_UI_CHANGE', 'the site did not serve the real page, so no element could be found');
+    against('PRODUCT_DEFECT', 'the site refused or shed the request: the feature under test never ran');
+  }
+  if (s.staticRequestFailures > 0) {
+    against('ENVIRONMENT_OR_NETWORK', `${s.staticRequestFailures} failed image/font/style request(s) ignored: page noise that cannot explain the assertion`);
   }
   if (!s.testCodeChanged) against('TEST_SCRIPT_DEFECT', 'no test/src file changed in this diff');
   if (s.testCodeChanged) against('PRODUCT_DEFECT', 'test code changed in this diff; script change is the simpler explanation');
@@ -131,7 +165,9 @@ export function classify(f: FailureItem, run: RunMeta): { signals: Signals; hypo
     against('PRODUCT_DEFECT', 'same test passed on retry with no code change: intermittent, not a deterministic product failure');
   }
   if (!s.passedOnRetry && f.attempts > 1) against('TIMING_OR_FLAKINESS', `failed consistently across ${f.attempts} attempts`);
-  if (s.firstPartyRequestFailures === 0 && !s.netError && !s.infraSetup) against('ENVIRONMENT_OR_NETWORK', 'no request failures or network errors captured');
+  if (s.firstPartyRequestFailures === 0 && !s.netError && !s.infraSetup && !s.siteBlocked && s.firstParty5xx === 0) {
+    against('ENVIRONMENT_OR_NETWORK', 'no request failures or network errors captured');
+  }
 
   if (s.injectedFault) {
     // Injected behaviour can never be reported as a real product defect.

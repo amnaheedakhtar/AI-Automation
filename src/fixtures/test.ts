@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 import { env } from '../../config/env';
 import { AutomationExerciseApi } from '../api/AutomationExerciseApi';
 import { buildUser, type UserData } from '../data/user';
@@ -65,7 +65,7 @@ export const test = base.extend<Fixtures>({
     });
     page.on('response', (res) => {
       if (res.status() >= 400 && safeHost(res.url()) === FIRST_PARTY) {
-        httpErrors.push({ status: res.status(), url: sanitizeUrl(res.url()), method: res.request().method() });
+        httpErrors.push({ status: res.status(), url: sanitizeUrl(res.url()), method: res.request().method(), resourceType: res.request().resourceType() });
       }
     });
 
@@ -75,6 +75,7 @@ export const test = base.extend<Fixtures>({
       const evidence = {
         scenario: testInfo.tags,
         pageUrlAtFailure: sanitizeUrl(page.url()),
+        blockPage: await detectBlockPage(page),
         consoleErrors: consoleErrors.slice(-20),
         requestFailures: requestFailures.slice(-20),
         httpErrors: httpErrors.slice(-20),
@@ -138,6 +139,21 @@ export const test = base.extend<Fixtures>({
 });
 
 export { expect };
+
+/**
+ * Recognise the site's own block/outage pages so RCA does not mistake them for a UI change.
+ * Only a marker is recorded, never the page text (data minimisation; page text is untrusted).
+ */
+async function detectBlockPage(page: Page): Promise<'verification' | 'queue-full' | null> {
+  try {
+    const text = (await page.locator('body').innerText({ timeout: 2_000 })).slice(0, 500);
+    if (/request is being verified/i.test(text)) return 'verification';
+    if (/under heavy load|queue full/i.test(text)) return 'queue-full';
+  } catch {
+    // Page closed or not readable: no marker.
+  }
+  return null;
+}
 
 function safeHost(url: string): string {
   try {
