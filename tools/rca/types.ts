@@ -28,7 +28,10 @@ export interface FailureEvidence {
   pageUrlAtFailure?: string;
   consoleErrors?: string[];
   requestFailures?: Array<{ method: string; url: string; resourceType: string; firstParty: boolean; failure: string }>;
-  httpErrors?: Array<{ status: number; url: string; method: string }>;
+  /** resourceType is recorded from 2026-12-24; older bundles do not have it. */
+  httpErrors?: Array<{ status: number; url: string; method: string; resourceType?: string }>;
+  /** Known site block/outage page detected on the page at failure time (marker only, no page text). */
+  blockPage?: 'verification' | 'queue-full' | null;
 }
 
 export interface FailureItem {

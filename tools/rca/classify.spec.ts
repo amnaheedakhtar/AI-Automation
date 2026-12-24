@@ -4,6 +4,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { classify, decide } from './classify';
+import { recommendedAction } from './analyze';
 import type { FailureItem, RunMeta } from './types';
 
 const run = (changedFiles: string[] = []): RunMeta => ({
@@ -78,4 +79,66 @@ test('missing trace lowers confidence', () => {
 test('browser setup failure => ENVIRONMENT_OR_NETWORK', () => {
   const f = failure({ firstError: { message: "browserType.launch: Executable doesn't exist at /ms-playwright/chromium", stack: '' } });
   expect(verdict(f, run()).classification).toBe('ENVIRONMENT_OR_NETWORK');
+});
+
+// --- Site blocks and page noise (added 2026-12-24 from real CI failures) ---
+const PAGE_403 = { httpErrors: [{ status: 403, url: 'https://automationexercise.com/products', method: 'GET', resourceType: 'document' }] };
+
+test('site answers 403 on the page => ENVIRONMENT_OR_NETWORK, not LOCATOR_OR_UI_CHANGE (smoke run 51615726528)', () => {
+  const { signals, hypotheses } = classify(failure({ firstError: { message: LOCATOR, stack: '' }, evidence: PAGE_403 }), run());
+  const v = decide(hypotheses, signals);
+  expect(v.classification).toBe('ENVIRONMENT_OR_NETWORK');
+  expect(v.confidence).toBeGreaterThanOrEqual(0.85);
+  expect(hypotheses.find((h) => h.category === 'LOCATOR_OR_UI_CHANGE')?.score ?? 0).toBe(0);
+  expect(recommendedAction(v.classification, signals)).toContain('site blocked or refused');
+});
+
+test('API answers 403 instead of JSON => ENVIRONMENT_OR_NETWORK with high confidence', () => {
+  const msg = 'Error: API https://automationexercise.com/api/productsList returned non-JSON body (HTTP 403): ';
+  const v = verdict(failure({ project: 'api', firstError: { message: msg, stack: '' } }), run());
+  expect(v.classification).toBe('ENVIRONMENT_OR_NETWORK');
+  expect(v.confidence).toBeGreaterThanOrEqual(0.85);
+});
+
+test('bot-verification page marker => ENVIRONMENT_OR_NETWORK, not LOCATOR_OR_UI_CHANGE', () => {
+  const v = verdict(failure({ firstError: { message: LOCATOR, stack: '' }, evidence: { blockPage: 'verification' } }), run());
+  expect(v.classification).toBe('ENVIRONMENT_OR_NETWORK');
+});
+
+test('503 "queue full" on the page beats "passed on retry" (AE-06, run 51375425045)', () => {
+  const f = failure({
+    passedOnRetry: true, outcome: 'flaky', firstError: { message: LOCATOR, stack: '' },
+    evidence: { blockPage: 'queue-full', httpErrors: [{ status: 503, url: 'https://automationexercise.com/products', method: 'GET' }] },
+  });
+  expect(verdict(f, run()).classification).toBe('ENVIRONMENT_OR_NETWORK');
+});
+
+test('aborted product image is ignored: no false ENVIRONMENT_OR_NETWORK competitor (FI-01, run 51605880321)', () => {
+  const f = failure({
+    firstError: { message: VALUE, stack: '' },
+    evidence: { requestFailures: [{ method: 'GET', url: 'https://automationexercise.com/get_product_picture/1', resourceType: 'image', firstParty: true, failure: 'net::ERR_ABORTED' }] },
+  });
+  const v = verdict(f, run(['tests/ui/cart.spec.ts']));
+  expect(v.classification).toBe('TEST_SCRIPT_DEFECT');
+  expect(v.confidence).toBe(0.85);
+  expect(v.flags).not.toContain('CLOSE_COMPETING_HYPOTHESIS');
+});
+
+test('503 on images only is noise; 503 on the page is a site problem', () => {
+  const images = { httpErrors: [{ status: 503, url: 'https://automationexercise.com/get_product_picture/5', method: 'GET' }] };
+  expect(verdict(failure({ firstError: { message: LOCATOR, stack: '' }, evidence: images }), run()).classification).toBe('LOCATOR_OR_UI_CHANGE');
+  const pageDown = { httpErrors: [{ status: 503, url: 'https://automationexercise.com/view_cart', method: 'GET' }] };
+  expect(verdict(failure({ firstError: { message: LOCATOR, stack: '' }, evidence: pageDown }), run()).classification).toBe('ENVIRONMENT_OR_NETWORK');
+});
+
+test('injected fault gets "expected failure, no fix needed" as its action', () => {
+  const f = failure({
+    firstError: { message: LOCATOR, stack: '' },
+    annotations: [{ type: 'fault-injection', description: 'FI-02' }],
+    evidence: { requestFailures: [{ method: 'GET', url: 'https://automationexercise.com/add_to_cart/1', resourceType: 'xhr', firstParty: true, failure: 'net::ERR_FAILED' }] },
+  });
+  const { signals, hypotheses } = classify(f, run());
+  const action = recommendedAction(decide(hypotheses, signals).classification, signals);
+  expect(action).toContain('Expected failure');
+  expect(action).not.toContain('re-run when');
 });
