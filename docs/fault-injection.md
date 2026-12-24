@@ -47,13 +47,13 @@ npm run rca
 ### FI-02
 | Item | Value |
 |---|---|
-| Command / commit | |
-| Network evidence (from rca-summary.md) | |
-| RCA classification + confidence | |
-| AI hypothesis (if enabled) | |
-| My rebuttal / checks performed | |
-| Human decision + date | |
-| Control run without injection (pass) | |
+| Command / commit | Manual run (`workflow_dispatch`, `fault_injection: FI-02`) on `main`, commit `55a6aea`: https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51611749555 (artifact `qa-report-51611749555-1`). 1 test, failed on its single attempt (project has no retries) |
+| Network evidence (from rca-summary.md) | `request-failure(first-party): GET https://automationexercise.com/add_to_cart/1 -> net::ERR_FAILED`, the request aborted by `page.route` in the test. No first-party HTTP errors (no 503). Symptom: `#cartModal` stayed hidden after Add to cart (`src/pages/ProductsPage.ts:65`) |
+| RCA classification + confidence | `ENVIRONMENT_OR_NETWORK`, 0.8, no flags. Report states "Injected fault: FI-02 (test-controlled; not a product defect)". PRODUCT_DEFECT 0, LOCATOR_OR_UI_CHANGE 0 (missing modal explained by the failed request), TEST_SCRIPT_DEFECT 0 (no test/src change) |
+| AI hypothesis (if enabled) | Not enabled: deterministic mode (no `AI_API_KEY` configured) |
+| My rebuttal / checks performed | Checks (AI-assisted review of the artifact): failure screenshot shows the real products page loaded normally (Blue Top, Rs. 500, Add to cart button), so the site was healthy and no bot-check or 503 page was involved; the only first-party failure is the intentionally aborted request. Weakness: the recommended action ("re-run when the site/network is healthy", owner CI/infra) is generic; for a test-controlled fault the right action is "expected failure, no fix needed". Reviewer's rebuttal: I agree with ENVIRONMENT_OR_NETWORK (test-controlled). The products page loaded normally, so the site itself was healthy; the only first-party failure is the add_to_cart request that the test aborts on purpose, and that alone explains why the cart modal never appeared. PRODUCT_DEFECT was correctly ruled out. I do not accept the recommended action as written: this is an expected failure of an injected fault, so no fix and no re-run are needed. The control run (51612744168) shows the same add-to-cart flow passes when nothing is blocked. |
+| Human decision + date | Accepted `ENVIRONMENT_OR_NETWORK` (test-controlled), 2026-12-24. Reviewer: Naheed Akhtar |
+| Control run without injection (pass) | Manual run with `grep: @AE-11`, no fault injection: https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51612744168 (passed) |
 
 ### FI-03 (optional)
 | Item | Value |
