@@ -35,14 +35,14 @@ npm run rca
 ### FI-01
 | Item | Value |
 |---|---|
-| Branch / injection commit | |
-| Before run (link / local report) | |
-| RCA classification + confidence | |
-| AI hypothesis (if enabled) | |
-| My rebuttal / checks performed | |
-| Human decision (accept / reject) + date | |
-| Fix commit | |
-| After run (pass) | |
+| Branch / injection commit | `fault/fi-01-wrong-cart-total` / `92d5f30` (AE-12 expects `CART_QUANTITY + 1`, `tests/ui/cart.spec.ts:35`) |
+| Before run (link / local report) | https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51605880321 (PR run, artifact `qa-report-51605880321-1`): 15 passed, 1 failed (AE-12), 0 flaky; later batches skipped by the smoke gate as designed |
+| RCA classification + confidence | `TEST_SCRIPT_DEFECT`, 0.75 (rule score 0.85, minus 0.1 for `CLOSE_COMPETING_HYPOTHESIS`). Symptom: expected 2500, received 2000. Changed files: `tests/ui/cart.spec.ts` only. Failed on both attempts. PRODUCT_DEFECT scored 0 |
+| AI hypothesis (if enabled) | Not enabled: deterministic mode (PR runs get no `AI_API_KEY`) |
+| My rebuttal / checks performed | Checks (AI-assisted review of the artifact): the site's total 500 × 4 = 2000 is correct; the test expected 500 × 5; the failing line is the injected line. Runner-up `ENVIRONMENT_OR_NETWORK` 0.8 rests on one aborted first-party request, `GET /get_product_picture/1 -> net::ERR_ABORTED` (an image), which cannot affect the cart total: rule weakness, any first-party failure scores 0.8. Reviewer's own rebuttal: |
+| Human decision (accept / reject) + date | Accepted `TEST_SCRIPT_DEFECT`, 2026-12-24. Reviewer: |
+| Fix commit | `b0c4675` (revert of `92d5f30`) |
+| After run (pass) | https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51607053100 (PR run, artifact `qa-report-51607053100-1`): 45 passed, 0 failed, 1 flaky, 2 skipped, 463 s. Both AE-12 tests passed on the first attempt. Flaky AE-14 is unrelated to FI-01: `/view_cart` and product images returned 503 on the first attempt, passed on retry; RCA `ENVIRONMENT_OR_NETWORK` 0.7 |
 
 ### FI-02
 | Item | Value |
