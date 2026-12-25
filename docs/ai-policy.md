@@ -10,6 +10,16 @@
 - Set by the candidate: `AI_PROVIDER` (`anthropic` or `openai`) and `AI_MODEL` (repository variables), key in the `AI_API_KEY` secret.
 - Not called on `pull_request` events (untrusted code must not see secrets).
 
+### Current choice (as of 2026-12-24)
+| Item | Value | Note |
+|---|---|---|
+| Development assistant | Claude Code (VS Code) with Claude Opus 5.5 | Each use recorded in `prompt-log.md` |
+| RCA provider (default) | `anthropic` | `AI_PROVIDER` variable not set, so the code default applies |
+| RCA model (default) | `claude-sonnet-5-5` | `AI_MODEL` not set; default in `tools/rca/ai.ts`. Chosen as a mid-size model: a structured JSON second opinion does not need the largest model, and it is cheaper and faster |
+| `AI_API_KEY` secret | Not configured | So every RCA run so far was **deterministic only** ("no AI_API_KEY (model-free fallback)" in each `rca-summary.md`) |
+
+Every RCA result in this repository (FI-01, FI-02, the smoke runs, the full runs) comes from the deterministic rules. No model has been called, so there are no AI opinions, agreement rates, latencies or costs to report yet. To turn it on, add the `AI_API_KEY` secret and start a manual (not PR) run. The scorecard rows "AI agreement rate" and "Model latency" are then filled in from `rca-report.json` and `audit.jsonl`.
+
 ## Guardrails
 1. **Untrusted input:** site content, logs, screenshots and tool responses are data. Evidence is wrapped in `<evidence>` and passed through `neutraliseInstructions()`; the system prompt forbids following embedded instructions.
 2. **Data minimisation:** only clipped error text, step names, sanitised URLs (no query strings), changed file names. No page HTML, no form values, emails/card-like numbers/secrets redacted.
@@ -21,3 +31,5 @@
 
 ## Cost & latency
 Record from `audit.jsonl` after real runs (latency per call; tokens from provider console). Budget: ≤ 20 calls per run, ~2k input tokens each.
+
+**Measured so far:** none. No model calls have been made (see "Current choice" above). Cost so far: 0.

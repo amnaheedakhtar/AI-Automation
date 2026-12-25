@@ -1,0 +1,124 @@
+{
+  "run": {
+    "generatedAt": "2026-12-24T15:10:59.545Z",
+    "commitSha": "55a6aeaf999bd54633129175c030fe03aff4a04b",
+    "branch": "main",
+    "event": "workflow_dispatch",
+    "runUrl": "https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51611749555",
+    "baseRef": "HEAD~1",
+    "changedFiles": [
+      "docs/fault-injection.md"
+    ],
+    "reportFound": true,
+    "stats": {
+      "startTime": "2026-12-24T15:10:45.883Z",
+      "duration": 13203.603,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0,
+      "durationMs": 13204
+    }
+  },
+  "failures": [
+    {
+      "id": "tests/fault-injection/network-and-timing.spec.ts:11:fault-injection",
+      "title": "FI-02 network fault: add-to-cart request aborted",
+      "titlePath": [
+        "fault-injection/network-and-timing.spec.ts",
+        "FI-02 network fault: add-to-cart request aborted"
+      ],
+      "file": "tests/fault-injection/network-and-timing.spec.ts",
+      "line": 11,
+      "project": "fault-injection",
+      "scenarioIds": [
+        "AE-11"
+      ],
+      "risk": "P0",
+      "outcome": "unexpected",
+      "attempts": 1,
+      "passedOnRetry": false,
+      "firstError": {
+        "message": "Error: expect(locator).toBeVisible() failed\n\nLocator:  locator('#cartModal')\nExpected: visible\nReceived: hidden\nTimeout:  10000ms\n\nCall log:\n  - Expect \"toBeVisible\" locator('#cartModal') with timeout 10000ms\n  - waiting for locator('#cartModal')\n    23 × locator resolved to <div id=\"cartModal\" class=\"modal fade\">…</div>\n       - unexpected value \"hidden\"\n",
+        "stack": "Error: expect(locator).toBeVisible() failed\n\nLocator:  locator('#cartModal')\nExpected: visible\nReceived: hidden\nTimeout:  10000ms\n\nCall log:\n  - Expect \"toBeVisible\" locator('#cartModal') with timeout 10000ms\n  - waiting for locator('#cartModal')\n    23 × locator resolved to <div id=\"cartModal\" class=\"modal fade\">…</div>\n       - unexpected value \"hidden\"\n\n    at ProductsPage.addToCartFromCard (/home/runner/work/AI-Automation/AI-Automation/src/pages/ProductsPage.ts:65:34)\n    at /home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts:21:3",
+        "location": "src/pages/ProductsPage.ts:65"
+      },
+      "artifacts": {
+        "trace": "test-results/network-and-timing-FI-02-n-ab26a-add-to-cart-request-aborted-fault-injection/trace.zip",
+        "screenshot": "test-results/network-and-timing-FI-02-n-ab26a-add-to-cart-request-aborted-fault-injection/test-failed-1.png",
+        "video": "test-results/network-and-timing-FI-02-n-ab26a-add-to-cart-request-aborted-fault-injection/video.webm",
+        "other": [
+          "test-results/network-and-timing-FI-02-n-ab26a-add-to-cart-request-aborted-fault-injection/error-context.md"
+        ]
+      },
+      "evidence": {
+        "scenario": [
+          "@AE-11",
+          "@P0",
+          "@fault-injection"
+        ],
+        "pageUrlAtFailure": "https://automationexercise.com/products",
+        "consoleErrors": [
+          "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Roboto:400,300,400italic,500,700,100'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Open+Sans:400,800,300,600,700'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Abel'. This request has been blocked; the content must be served over HTTPS.",
+          "Failed to load resource: net::ERR_FAILED"
+        ],
+        "requestFailures": [
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/add_to_cart/1",
+            "resourceType": "xhr",
+            "firstParty": true,
+            "failure": "net::ERR_FAILED"
+          }
+        ],
+        "httpErrors": [],
+        "annotations": [
+          {
+            "type": "fault-injection",
+            "description": "FI-02",
+            "location": {
+              "file": "/home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts",
+              "line": 11,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "type": "fault-injection",
+          "description": "FI-02",
+          "location": {
+            "file": "/home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts",
+            "line": 11,
+            "column": 1
+          }
+        }
+      ]
+    }
+  ]
+}

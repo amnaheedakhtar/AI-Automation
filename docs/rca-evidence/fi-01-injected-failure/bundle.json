@@ -1,0 +1,180 @@
+{
+  "run": {
+    "generatedAt": "2026-12-24T14:35:59.257Z",
+    "commitSha": "9fbe559dac431c854cf929b3ed26371c2dd3fdda",
+    "branch": "fault/fi-01-wrong-cart-total",
+    "event": "pull_request",
+    "runUrl": "https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51605880321",
+    "baseRef": "HEAD~1",
+    "changedFiles": [
+      "tests/ui/cart.spec.ts"
+    ],
+    "reportFound": true,
+    "stats": {
+      "startTime": "2026-12-24T14:35:35.636Z",
+      "duration": 22055.485107421875,
+      "expected": 15,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0,
+      "durationMs": 22055
+    }
+  },
+  "failures": [
+    {
+      "id": "tests/ui/cart.spec.ts:24:ui",
+      "title": "AE-12 quantity calculation from product detail",
+      "titlePath": [
+        "ui/cart.spec.ts",
+        "Cart",
+        "AE-12 quantity calculation from product detail"
+      ],
+      "file": "tests/ui/cart.spec.ts",
+      "line": 24,
+      "project": "ui",
+      "scenarioIds": [
+        "AE-12"
+      ],
+      "risk": "P0",
+      "outcome": "unexpected",
+      "attempts": 2,
+      "passedOnRetry": false,
+      "firstError": {
+        "message": "Error: AE-12 [P0] total = unit price x quantity\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 2500\nReceived: 2000",
+        "stack": "Error: AE-12 [P0] total = unit price x quantity\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 2500\nReceived: 2000\n    at /home/runner/work/AI-Automation/AI-Automation/tests/ui/cart.spec.ts:35:68",
+        "location": "tests/ui/cart.spec.ts:35"
+      },
+      "artifacts": {
+        "trace": "blob-report/resources/96422f6891b3a1a5d549f74371e93f3bcd39aa42.zip",
+        "screenshot": "blob-report/resources/6968d1f1c83c67f848dfda31621e9e0320e0ccaf.png",
+        "video": "blob-report/resources/af2af8b23ee7fbe7f01f64cf2524852610465d88.webm",
+        "other": [
+          "blob-report/resources/e2ca8ffd48c89f13a20f1dd63ae00b756efdce70.md",
+          "blob-report/resources/2699028834d40bdbf94c69bc3e913900d25a491b.md"
+        ]
+      },
+      "evidence": {
+        "scenario": [
+          "@AE-12",
+          "@P0",
+          "@smoke"
+        ],
+        "pageUrlAtFailure": "https://automationexercise.com/view_cart",
+        "consoleErrors": [
+          "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Roboto:400,300,400italic,500,700,100'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Open+Sans:400,800,300,600,700'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Abel'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products?search=Blue%20Top' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Roboto:400,300,400italic,500,700,100'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products?search=Blue%20Top' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Open+Sans:400,800,300,600,700'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products?search=Blue%20Top' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Abel'. This request has been blocked; the content must be served over HTTPS.",
+          "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "Mixed Content: The page at 'https://automationexercise.com/product_details/1' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Roboto:400,300,400italic,500,700,100'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/product_details/1' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Open+Sans:400,800,300,600,700'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/product_details/1' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Abel'. This request has been blocked; the content must be served over HTTPS.",
+          "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "Mixed Content: The page at 'https://automationexercise.com/view_cart' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Roboto:400,300,400italic,500,700,100'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/view_cart' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Open+Sans:400,800,300,600,700'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/view_cart' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Abel'. This request has been blocked; the content must be served over HTTPS."
+        ],
+        "requestFailures": [
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "https://automationexercise.com/get_product_picture/1",
+            "resourceType": "image",
+            "firstParty": true,
+            "failure": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          }
+        ],
+        "httpErrors": [],
+        "annotations": []
+      },
+      "annotations": []
+    }
+  ]
+}
