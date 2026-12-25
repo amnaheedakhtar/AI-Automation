@@ -18,7 +18,7 @@ on:
         default: '120'
   schedule:
     - cron: '0 0 * * *' # 00:00 UTC = 05:00 Asia/Karachi (PKT has no DST). Runs from the default branch only.
-    - cron: '0 17 * * *' # 17:00 UTC = 22:00 Asia/Karachi. Extra daily slot to check the schedule trigger.
+    - cron: '50 17 * * *' # 17:50 UTC = 22:50 Asia/Karachi. Extra off-peak slot to check the schedule trigger.
 
 concurrency:
   group: qa-${{ github.ref }}
