@@ -45,6 +45,7 @@ All numbers come from real CI runs. Details and links are in [docs/scorecard.md]
 | RCA on known injected faults | 2 / 2 correct (FI-01 `TEST_SCRIPT_DEFECT`, FI-02 `ENVIRONMENT_OR_NETWORK`) |
 | Time to triage | About 6 minutes from failure to recorded decision (FI-01 and FI-02) |
 | Offline RCA and security unit tests | 22 / 22 |
+| Scheduled runs | 2 / 2 passed (26 Dec 2026). GitHub started them 4–5 hours after the scheduled time; see the scorecard |
 | Mandatory gates | 6 / 6 ticked in the scorecard |
 
 ---
@@ -428,4 +429,4 @@ docs/                              submission documents (below)
 | `browserType.launch: Executable doesn't exist` | Browser not installed | `npx playwright install --with-deps chromium` |
 | Fault-injection test fails | That is expected | It is designed to fail; check the RCA output instead |
 | RCA says "no AI_API_KEY (model-free fallback)" | No key set | That is normal; deterministic RCA is complete on its own |
-| The scheduled run did not fire | Schedules run only from `main`, and GitHub may delay them | Check the Actions tab, or start a manual run |
+| The scheduled run did not fire, or started hours late | Schedules run only from `main`. GitHub queues scheduled runs and starts them when it has capacity: here they started 4–5 hours late, and one slot was skipped | Check later with Actions → Event → `schedule`, or start a manual run |
