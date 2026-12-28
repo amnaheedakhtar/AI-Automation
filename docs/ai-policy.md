@@ -16,6 +16,7 @@
 | Development assistant | Claude Code (VS Code) with Claude Opus 5.5 | Each use recorded in `prompt-log.md` |
 | RCA provider (default) | `anthropic` | `AI_PROVIDER` variable not set, so the code default applies |
 | RCA model (default) | `claude-sonnet-5-5` | `AI_MODEL` not set; default in `tools/rca/ai.ts`. Chosen as a mid-size model: a structured JSON second opinion does not need the largest model, and it is cheaper and faster |
+| Request settings | Official `@anthropic-ai/sdk`; effort `low` (short classification); `max_tokens` 4000 (adaptive thinking counts toward it); no `temperature` (current Claude models reject non-default values); server-side refusal fallback (`fallbacks: "default"`); 45 s timeout, 1 retry | A declined or cut-off answer is treated as an error, so the deterministic result stands. Token counts per call go to `audit.jsonl` for the cost estimate |
 | `AI_API_KEY` secret | Not configured | So every RCA run so far was **deterministic only** ("no AI_API_KEY (model-free fallback)" in each `rca-summary.md`) |
 
 Every RCA result in this repository (FI-01, FI-02, the smoke runs, the full runs) comes from the deterministic rules. No model has been called, so there are no AI opinions, agreement rates, latencies or costs to report yet. To turn it on, add the `AI_API_KEY` secret and start a manual (not PR) run. The scorecard rows "AI agreement rate" and "Model latency" are then filled in from `rca-report.json` and `audit.jsonl`.

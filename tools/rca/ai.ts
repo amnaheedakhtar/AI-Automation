@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import Anthropic from '@anthropic-ai/sdk';
 import { clip, neutraliseInstructions, redact } from '../../src/utils/sanitize';
 import { AiOpinionSchema, CATEGORIES, type AiOpinion, type FailureItem, type Hypothesis } from './types';
 
@@ -60,12 +61,17 @@ export function buildPrompt(f: FailureItem, changedFiles: string[], hypotheses: 
   return `<evidence>\n${safe}\n</evidence>\nClassify the root cause of this failure.`;
 }
 
-async function callModel(cfg: AiConfig, prompt: string): Promise<string> {
-  const signal = AbortSignal.timeout(45_000);
+interface ModelReply {
+  text: string;
+  inputTokens?: number;
+  outputTokens?: number;
+}
+
+async function callModel(cfg: AiConfig, prompt: string): Promise<ModelReply> {
   if (cfg.provider === 'openai') {
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
-      signal,
+      signal: AbortSignal.timeout(45_000),
       headers: { 'content-type': 'application/json', authorization: `Bearer ${cfg.key}` },
       body: JSON.stringify({
         model: cfg.model,
@@ -75,18 +81,27 @@ async function callModel(cfg: AiConfig, prompt: string): Promise<string> {
       }),
     });
     if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
-    const j = (await res.json()) as { choices: Array<{ message: { content: string } }> };
-    return j.choices[0]?.message.content ?? '';
+    const j = (await res.json()) as { choices: Array<{ message: { content: string } }>; usage?: { prompt_tokens: number; completion_tokens: number } };
+    return { text: j.choices[0]?.message.content ?? '', inputTokens: j.usage?.prompt_tokens, outputTokens: j.usage?.completion_tokens };
   }
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    signal,
-    headers: { 'content-type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: cfg.model, max_tokens: 900, temperature: 0, system: SYSTEM, messages: [{ role: 'user', content: prompt }] }),
+
+  // Official SDK. Current Claude models reject non-default sampling settings (temperature),
+  // think adaptively by default (thinking counts toward max_tokens), and can decline a request:
+  // a server-side fallback model then answers. Effort "low" suits a short classification.
+  const client = new Anthropic({ apiKey: cfg.key, timeout: 45_000, maxRetries: 1 });
+  const msg = await client.beta.messages.create({
+    model: cfg.model,
+    max_tokens: 4000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: 'low' },
+    system: SYSTEM,
+    messages: [{ role: 'user', content: prompt }],
   });
-  if (!res.ok) throw new Error(`Anthropic HTTP ${res.status}`);
-  const j = (await res.json()) as { content: Array<{ type: string; text?: string }> };
-  return j.content.filter((c) => c.type === 'text').map((c) => c.text).join('');
+  if (msg.stop_reason === 'refusal') throw new Error('model declined the request (refusal)');
+  if (msg.stop_reason === 'max_tokens') throw new Error('model output cut off (max_tokens)');
+  const text = msg.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
+  return { text, inputTokens: msg.usage.input_tokens, outputTokens: msg.usage.output_tokens };
 }
 
 export function audit(entry: Record<string, unknown>): void {
@@ -108,16 +123,18 @@ export async function aiOpinion(
 
   const t0 = Date.now();
   try {
-    const raw = await callModel(cfg, prompt);
+    const reply = await callModel(cfg, prompt);
+    const raw = reply.text;
+    const tokens = { inputTokens: reply.inputTokens, outputTokens: reply.outputTokens };
     const latencyMs = Date.now() - t0;
     writeFileSync(path.join(OUT, 'prompts', `${safeId}.response.txt`), redact(raw));
     const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
     const parsed = AiOpinionSchema.safeParse(JSON.parse(json));
     if (!parsed.success) {
-      audit({ step: 'ai-opinion', test: f.id, provider: cfg.provider, model: cfg.model, promptHash, latencyMs, outcome: 'invalid-schema' });
+      audit({ step: 'ai-opinion', test: f.id, provider: cfg.provider, model: cfg.model, promptHash, latencyMs, ...tokens, outcome: 'invalid-schema' });
       return { error: 'model output failed schema validation', latencyMs };
     }
-    audit({ step: 'ai-opinion', test: f.id, provider: cfg.provider, model: cfg.model, promptHash, latencyMs, outcome: 'ok', classification: parsed.data.classification });
+    audit({ step: 'ai-opinion', test: f.id, provider: cfg.provider, model: cfg.model, promptHash, latencyMs, ...tokens, outcome: 'ok', classification: parsed.data.classification });
     return { opinion: parsed.data, latencyMs };
   } catch (e) {
     const latencyMs = Date.now() - t0;
