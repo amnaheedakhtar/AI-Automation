@@ -9,7 +9,7 @@ All agents are **proposal-only**: humans own merges, releases and go/no-go.
 |---|---|---|---|---|---|---|---|
 | 1 | Test design | New/changed requirement | `skills/test-design.md` | read docs, write `docs/traceability.csv` on a branch | scenario rows + missing-oracle questions | Reviewer approves coverage | all catalogue IDs mapped or flagged |
 | 2 | Automation authoring | Approved scenarios | `skills/playwright.md` | edit `src/`, `tests/` on a feature branch; run `npm run check`, `npx playwright test <file>` | PR | PR review + CI gate | check + targeted tests green, or 3 failed attempts → hand to human |
-| 3 | Execution orchestrator | schedule 05:00 PKT, PR, manual | — | `npx playwright test` (tagged/sharded) | JSON/JUnit/HTML, traces | none (read-only on site) | suite finished or 35-min timeout |
+| 3 | Execution orchestrator | schedule 05:00 PKT, PR, manual | — | `npx playwright test` (tagged/sharded) | JSON/JUnit/HTML, traces | none (read-only on site) | suite finished or 60-min job timeout (batches with pauses, 1 worker) |
 | 4 | RCA | after every run (`if: always()`) | `skills/rca.md` | read reports/artifacts/git diff; optional model call | `reports/rca/*.json|md`, `audit.jsonl` | Reviewer verifies evidence + class | every failure has a record (UNKNOWN allowed) |
 | 5 | Repair proposal | RCA record reviewed, class ≠ PRODUCT_DEFECT/UNKNOWN | `skills/playwright.md` + `skills/review.md` | branch `fix/<scenario>`; run isolated test ×3 | minimal patch PR + before/after runs | Reviewer sign-off; **no autonomous merge** | patch passes ×3 or 2 attempts → human |
 | 6 | Quality reporting | after RCA | — | read reports | scorecard update | Human owns release decision | report written |
@@ -17,6 +17,13 @@ All agents are **proposal-only**: humans own merges, releases and go/no-go.
 ## Tool boundaries
 - **Allowed:** read repo, run npm scripts listed in `package.json`, create branches, open PRs.
 - **Forbidden:** push to `main`, merge, edit CI secrets or workflow permissions, delete data outside disposable fixtures, run shell commands built from website/log text, load testing, security scanning.
+- **Recorded deviations:** apart from PR merges, these commits went straight to `main`:
+  - `282dc55`: price-parser fix, pushed by the AI assistant before the PR rule was followed (prompt-log #1);
+  - `f1df215`: commit-ID update after the move to this repository;
+  - `2472c47`: README rewrite (docs only), pushed by the AI assistant at the repository owner's explicit request;
+  - `1f010ee`, `1eb068c`, `6a38c1f`: the owner's review sign-offs, made in the GitHub web editor.
+
+  No other change bypassed branch → PR → CI → human merge.
 
 ## Budgets
 | Item | Limit |

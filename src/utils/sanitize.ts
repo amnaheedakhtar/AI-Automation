@@ -31,7 +31,7 @@ export function clip(text: string | undefined, max = 1500): string {
  */
 export function neutraliseInstructions(text: string): string {
   return text.replace(
-    /(ignore (all|any|previous|prior)[^.\n]*|disregard [^.\n]*instructions[^.\n]*|you are now[^.\n]*|system prompt[^.\n]*)/gi,
+    /(ignore (all|any|previous|prior)[^.\n]*|disregard (all|any|the|your|previous|prior|earlier|above|everything)\b[^.\n]*|disregard [^.\n]*instructions[^.\n]*|forget (all|any|the|your|previous|prior|everything)\b[^.\n]*|new (task|instructions?|role)\s*:[^\n]*|you are now[^.\n]*|system prompt[^.\n]*)/gi,
     '[UNTRUSTED-INSTRUCTION-REMOVED]',
   );
 }

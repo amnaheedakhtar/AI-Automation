@@ -4,7 +4,7 @@ Evidence for the mandatory gate "demonstration of prompt/skill and security cont
 
 ## How to demonstrate (offline, about 2 seconds)
 ```bash
-npx playwright test --project=rca-unit        # 15 tests: 9 RCA rules + 6 security (SEC-1..6)
+npx playwright test --project=rca-unit        # 22 tests: 16 RCA rules + 6 security (SEC-1..6)
 AI_DISABLED=true npm run rca                  # deterministic RCA bundle with AI switched off
 ```
 The security tests live in `tools/rca/security.spec.ts`. They need no browser, network or model, and they also run in every CI run (smoke batch).
@@ -22,7 +22,7 @@ Website text, logs, screenshots and tool output are data, never instructions.
 | The model has no tools: it returns JSON only and cannot edit files, run commands, push or merge | `tools/rca/ai.ts` (single `fetch`, no tool use) | code review |
 | No shell command or branch action is built from site or log text | `skills/review.md` (prompt-injection checks) | PR review |
 
-**Known limitation:** the instruction filter is pattern-based. Phrasings such as "Disregard the rules above…", "Forget your task…" and "New task: …" pass through it (checked 2026-12-24). It is one layer, not the defence: the fenced evidence, the system prompt, the schema, the merge rules above and the mandatory human review still apply, so an injected instruction can at most change the model's suggested category, which the rules cap and a reviewer must approve.
+**Known limitation:** the instruction filter is pattern-based, so a new phrasing can get past it. The first version missed "Disregard the rules above…", "Forget your task…" and "New task: …" (found 2026-12-24). These are now caught and tested in SEC-1 (2026-12-28), together with a check that ordinary failure text is left unchanged. It is one layer, not the defence: the fenced evidence, the system prompt, the schema, the merge rules above and the mandatory human review still apply, so an injected instruction can at most change the model's suggested category, which the rules cap and a reviewer must approve.
 
 ## 2. Secrets, personal data and data minimisation
 
