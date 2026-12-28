@@ -16,6 +16,14 @@ on:
         description: 'Pause between sequential batches, in seconds (0-600)'
         required: false
         default: '120'
+      repeat_each:
+        description: 'Fault-injection runs only: run the test N times (1-5)'
+        required: false
+        default: '1'
+      fi03_delay_ms:
+        description: 'FI-03 only: delay added to add-to-cart in ms (0-20000). 12000 fails, 3000 passes'
+        required: false
+        default: '12000'
   schedule:
     - cron: '0 0 * * *' # 00:00 UTC = 05:00 Asia/Karachi (PKT has no DST). Runs from the default branch only.
 
@@ -38,6 +46,8 @@ jobs:
       FAULT_INJECTION: ${{ github.event.inputs.fault_injection }}
       GREP_TAG: ${{ github.event.inputs.grep }}
       PAUSE_SECONDS: ${{ github.event.inputs.pause_seconds || '120' }}
+      REPEAT_EACH: ${{ github.event.inputs.repeat_each || '1' }}
+      FI03_DELAY_MS: ${{ github.event.inputs.fi03_delay_ms || '12000' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,7 +71,13 @@ jobs:
         if: env.GREP_TAG != '' || env.FAULT_INJECTION != ''
         run: |
           if [ -n "$FAULT_INJECTION" ]; then
-            npx playwright test --project=fault-injection --grep "$FAULT_INJECTION"
+            # Numbers only, within limits: inputs never reach the shell unchecked.
+            case "$REPEAT_EACH" in ''|*[!0-9]*) echo "repeat_each must be a whole number"; exit 1;; esac
+            case "$FI03_DELAY_MS" in ''|*[!0-9]*) echo "fi03_delay_ms must be a whole number"; exit 1;; esac
+            if [ "$REPEAT_EACH" -lt 1 ] || [ "$REPEAT_EACH" -gt 5 ]; then echo "repeat_each must be 1-5"; exit 1; fi
+            if [ "$FI03_DELAY_MS" -gt 20000 ]; then echo "fi03_delay_ms must be 0-20000"; exit 1; fi
+            echo "fault=$FAULT_INJECTION repeat_each=$REPEAT_EACH fi03_delay_ms=$FI03_DELAY_MS"
+            npx playwright test --project=fault-injection --grep "$FAULT_INJECTION" --repeat-each="$REPEAT_EACH"
           else
             npx playwright test --grep "$GREP_TAG"
           fi

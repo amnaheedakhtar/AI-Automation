@@ -23,9 +23,11 @@ npm run rca
 ## FI-03 — timing fault (stretch)
 **Change:** interceptor delays `/add_to_cart` by 12 s (> 10 s expect timeout). No sleeps in the test.
 ```bash
-npm run fi:03 -- --repeat-each=3
+npm run fi:03 -- --repeat-each=3                        # locally
+FI03_DELAY_MS=3000 npm run fi:03 -- --repeat-each=3     # isolation check
 npm run rca
 ```
+In CI: **Run workflow** with `fault_injection: FI-03`, `repeat_each: 3` (fault run), then again with `fi03_delay_ms: 3000` (isolation run).
 **Expected RCA:** `TIMING_OR_FLAKINESS`; show 3/3 reproduction; set `FI03_DELAY_MS=3000` to show it passes when within the timeout (synchronisation isolated).
 
 ---
