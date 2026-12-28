@@ -294,6 +294,8 @@ GitHub → **Actions** → **Playwright QA + AI RCA** → **Run workflow**:
 | `grep` | `@smoke`, `@P0`, `@AE-12` | Single run of just that tag (no batches) |
 | `fault_injection` | `FI-02` or `FI-03` | Single run of that fault-injection test (expected to fail) |
 | `pause_seconds` | `120` | Pause between batches, 0–600 |
+| `repeat_each` | `3` | Fault-injection runs only: run the test N times (1–5) to show the failure is reproducible |
+| `fi03_delay_ms` | `3000` | FI-03 only: delay added to the add-to-cart response (0–20000 ms). The default 12000 fails, 3000 passes |
 
 ### Secrets and variables (optional)
 Settings → Secrets and variables → Actions:
