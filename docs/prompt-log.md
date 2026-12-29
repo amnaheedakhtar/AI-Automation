@@ -33,7 +33,7 @@ Good candidates from this project:
   - Confirmed this was not the planted FI-01 fault (FI-01 edits `tests/ui/cart.spec.ts`, not `money.ts`).
 - **What I changed and why:** `parsePrice` now matches `/\d[\d,]*(?:\.\d+)?/` and removes thousands commas: `"Rs. 500"` → 500, `"Rs. 1,500"` → 1500, text with no number still throws. Checked against those inputs; `npm run check` and the 9 RCA unit tests pass. Confirmed in CI: AE-12 ×2, AE-15 and AE-17 all passed in run https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51607053100 (2026-12-24).
 - **Process note:** this fix was pushed straight to `main`. On re-reading handout §13 (agent edits go to a separate branch), every later change went through a branch and a pull request.
-- **Evidence (file / commit / run):** `src/utils/money.ts`; defect present in commit `78e6063`, fixed in `282dc55`; CI run https://github.com/amnaheedakhtar/AutomationAssignment/actions/runs/50247500325 (in the earlier repository, where this history was first pushed) (`reports/rca/rca-summary.md` in its artifact).
+- **Evidence (file / commit / run):** `src/utils/money.ts`; defect present in commit `78e6063`, fixed in `282dc55`; CI run https://github.com/amnaheedakhtar/AutomationAssignment/actions/runs/50247500325 (earlier repository, now private; available on request) (in the earlier repository, where this history was first pushed) (`reports/rca/rca-summary.md` in its artifact).
 - **Decision:** accepted (fix committed and pushed on request, 2026-12-18) — reviewer: Naheed Akhtar
 
 ### #2 — Sequential CI batches: my design, adjusted by the AI
@@ -97,3 +97,11 @@ Good candidates from this project:
 - **What I changed and why:** Accepted the AI opinion as `TIMING_OR_FLAKINESS`. Recorded agreement, latency and cost in the scorecard from `audit.jsonl`, not estimates. Kept the 401 run as evidence that an AI failure does not change the result.
 - **Evidence (file / commit / run):** `docs/rca-evidence/fi-03-ai-run/` (report, `audit.jsonl`, sanitised prompt and reply); PR #13 (`75ee9bb`); runs https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52467542328 and https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52469643330.
 - **Decision:** AI opinion accepted as `TIMING_OR_FLAKINESS` — reviewer: Naheed Akhtar
+
+### #9 — Closing the gaps found in the self-review
+- **Date / tool / model:** 2026-12-29 / Claude Code (VS Code) / Claude Opus 5.5; no RCA model calls
+- **Prompt (sanitised):** "Please do all tasks once to complete my score from 86 to 90"
+- **AI output (summary):** (1) The fixture now records requests still waiting at failure time (`pendingRequests`); a first-party request pending ≥ 5 s plus a timeout gives `TIMING_OR_FLAKINESS` 0.75 without any FI label, and the locator hypothesis is blocked. (2) The 20-call AI budget was only documented; it is now enforced (`MAX_AI_CALLS`, `aiCallPlan`). (3) The merge of rules and AI opinion was moved into a pure function and tested with simulated replies, clearly labelled as such. (4) A quality step (`npm run report:quality`) writes pass rate, flaky rate, RCA agreement, AI latency and cost, and a release hint into the CI summary. (5) Prompt and reply files are numbered per repeat. (6) `protect-main` ruleset recorded. (7) Presentation outline added.
+- **Problem found / risk:** The pending-request capture cannot be checked locally (the site blocks local runs); the old FI-03 bundles have no `pendingRequests`, so their replay still shows the locator runner-up. Simulated AI replies prove the merge rules, not the model's quality. The release hint is advice only; the reviewer still decides.
+- **Evidence (file / commit / run):** branch `feat/score-improvements`; `npm run check` passes; 36 / 36 RCA unit tests; replay of the 5 committed bundles gives the documented verdicts; quality step on the real AI artifact of run 52469643330 gives 3 / 3 agreement, median 5903 ms, $0.0351. To confirm after merge: a new FI-03 run with the pending-request evidence.
+- **Decision:** pending the reviewer's review of the pull request — reviewer: Naheed Akhtar

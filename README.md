@@ -45,7 +45,7 @@ All numbers come from real CI runs. Details and links are in [docs/scorecard.md]
 | RCA on known injected faults | 3 / 3 correct (FI-01 `TEST_SCRIPT_DEFECT`, FI-02 `ENVIRONMENT_OR_NETWORK`, FI-03 `TIMING_OR_FLAKINESS`) |
 | AI second opinion | 3 / 3 agreed with the rules on FI-03; median 5.9 s and about $0.012 per call (run 52469643330) |
 | Time to triage | About 6 minutes from failure to recorded decision (FI-01 and FI-02) |
-| Offline RCA and security unit tests | 22 / 22 |
+| Offline RCA, AI-merge, quality-report and security unit tests | 36 / 36 |
 | Scheduled runs | 2 / 2 passed (26 Dec 2026). GitHub started them 4–5 hours after the scheduled time; see the scorecard |
 | Mandatory gates | 6 / 6 ticked in the scorecard |
 
@@ -88,7 +88,7 @@ cp .env.example .env      # PowerShell: Copy-Item .env.example .env
 # 5. Check the setup (type-check + lint, no network)
 npm run check
 
-# 6. Check the RCA engine offline (22 tests, no browser, no network)
+# 6. Check the RCA engine offline (36 tests, no browser, no network)
 npm run test:rca-unit
 ```
 
@@ -120,7 +120,8 @@ Never commit `.env` or real keys. In CI, the key comes only from the `AI_API_KEY
 | `npm run test:p0` | All P0 (critical) scenarios |
 | `npm run test:ui` / `npm run test:api` | One layer only |
 | `npm run test:headed` | UI tests in a visible browser, 1 worker |
-| `npm run test:rca-unit` | 22 offline tests of the RCA rules and security controls |
+| `npm run test:rca-unit` | 36 offline tests: RCA rules, AI merge rules (simulated replies), AI call budget, quality summary, security controls |
+| `npm run report:quality` | Quality summary of the last run → `reports/quality-summary.md` |
 | `npm run smoke:x3` | Three smoke runs in a row → `reports/stability/summary.json` |
 | `npm run fi:02` / `npm run fi:03` | Fault-injection tests (they are **expected to fail**) |
 | `npm run rca` | Build the RCA report from the last run (`rca:collect` + `rca:analyze`) |
@@ -259,6 +260,7 @@ After any run:
 | Trace, screenshot, video | `test-results/` | Kept on failure. Open a trace with `npx playwright show-trace <trace.zip>` |
 | RCA bundle | `reports/rca/bundle.json` | Deterministic evidence per failure |
 | RCA report | `reports/rca/rca-report.json`, `rca-summary.md` | Classification, hypotheses, confidence, recommended action |
+| Quality summary | `reports/quality-summary.md`, `.json` | Pass and flaky rate, duration, RCA results, AI agreement, latency and cost, release hint (also in the job summary) |
 | RCA audit log | `reports/rca/audit.jsonl` | Every RCA step and any model call (provider, model, prompt hash, latency, outcome) |
 
 `reports/`, `playwright-report/` and `test-results/` are git-ignored. Saved examples from real CI runs are in [docs/rca-evidence/](docs/rca-evidence/).
@@ -282,8 +284,9 @@ Workflow: [.github/workflows/playwright.yml](.github/workflows/playwright.yml)
 3. **Pause** (default 120 s) → **Batch 2: P0** → pause → **Batch 3: P1** → pause → **Batch 4: P2**. Each batch uses `--grep-invert @smoke`, so every test runs exactly once.
 4. **Merge reports:** each batch writes a blob report, and `playwright merge-reports --config playwright.merge.config.ts` combines them into one HTML/JSON/JUnit set.
 5. **RCA** (`rca:collect`, then `rca:analyze`) runs with `if: always()`, so failed runs still get an RCA.
-6. **Upload artifacts** (`if: always()`): `playwright-report/`, `test-results/`, `reports/`, `blob-report/`.
-7. **Propagate test outcome:** the job status is the **test** result only. A failure in the RCA or AI step can never hide a test failure or fail a green run.
+6. **Quality summary** (`if: always()`, `npm run report:quality`): pass and flaky rate, duration, RCA and AI results, and a release hint, in the job summary. It only reports; a human decides go/no-go.
+7. **Upload artifacts** (`if: always()`): `playwright-report/`, `test-results/`, `reports/`, `blob-report/`.
+8. **Propagate test outcome:** the job status is the **test** result only. A failure in the RCA or AI step can never hide a test failure or fail a green run.
 
 All batches use **1 worker**. This is restrained traffic to a public site (handout §4), not a way around its bot protection. The pause exists only in CI (`tools/ci/pause.sh`); test code never sleeps. A full run takes about 8 minutes, mostly pauses.
 
@@ -418,7 +421,7 @@ docs/                              submission documents (below)
 - **Invoice format is undocumented:** the amount is checked only when it can be parsed.
 - **Search relevance oracle** is "the name contains the term".
 - **RCA rules are heuristics.** Every record is a hypothesis that needs human review. The AI second opinion has been measured on one fault type only (FI-03, 3 calls), so its agreement rate is not yet representative.
-- **Timing RCA depends on the fault label:** FI-03 was classified correctly because the test is labelled FI-03. A real, unlabelled slowdown would probably be classified as a locator problem (see `docs/fault-injection.md`).
+- **Timing RCA and the fault label:** FI-03 was first classified correctly only because the test is labelled FI-03. Since 2026-12-29 the fixture records requests still waiting for a response when a test fails, and a first-party request pending for 5 s or more counts as timing evidence, so an unlabelled slowdown is no longer read as a locator problem (offline tests cover it; not yet seen in a CI run).
 
 ---
 

@@ -18,7 +18,7 @@ Distinguish the **first failure** from downstream symptoms: a missing modal afte
 | TEST_SCRIPT_DEFECT | assertion/locator failure **and** failing spec or page object changed in diff; fails deterministically |
 | LOCATOR_OR_UI_CHANGE | element not found, no code change, no request failures, and the site served the real page (no block) |
 | ENVIRONMENT_OR_NETWORK | first-party request failure, net::ERR_*, 5xx, runner/browser setup failure; **site block** (0.9): HTTP 403/429/503 on a page or API, or the site's verification / "queue full" page (fixture `blockPage` marker) |
-| TIMING_OR_FLAKINESS | passed on retry, or test-controlled delay (FI-03) |
+| TIMING_OR_FLAKINESS | passed on retry; test-controlled delay (FI-03); or the waited element never appeared while a first-party page/API request was still pending ≥ 5 s at failure time (`pendingRequests` evidence). A pending request rules out LOCATOR_OR_UI_CHANGE |
 | TEST_DATA_OR_STATE | data conflict (account exists, fixture setup failed) |
 | THIRD_PARTY_DEPENDENCY | only third-party requests failing |
 | PRODUCT_DEFECT | value assertion fails, code/network/data ruled out **and** confirmed by isolated re-run + manual check. Auto-confidence capped at 0.45 |
