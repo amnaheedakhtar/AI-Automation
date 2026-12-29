@@ -57,4 +57,4 @@ Presenter: Naheed Akhtar. Each slide lists what to say and what to show from the
 ## 8. Metrics, limitations, next steps (1:00)
 - **Metrics:** 46 / 46 executed tests passed in the full run (1 flaky, AE-14, HTTP 503); 3 / 3 known faults classified correctly; triage about 6 minutes; 36 offline RCA/security tests.
 - **Limitations:** public site blocks local runs, so evidence is CI-only; Chromium only; the AI was measured on one fault type (3 calls); rules are heuristics.
-- **Next steps:** an AI run on FI-01 to widen the agreement sample (FI-02 and FI-03 done: 5 / 5 agree); per-category accuracy on a labelled set of real failures; keyless CI sign-in instead of a stored API key.
+- **Next steps:** AI agreement on real, unlabelled failures (all three injected faults done: 6 / 6 agree); per-category accuracy on a labelled set of real failures; keyless CI sign-in instead of a stored API key.

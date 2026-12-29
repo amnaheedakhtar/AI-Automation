@@ -1,0 +1,3 @@
+{"ts":"2026-12-29T10:49:45.467Z","step":"analyze-start","failures":1,"mode":"AI-assisted (anthropic/claude-sonnet-5-5) + deterministic rules","commit":"497728881f916d7eac2261825c93d6b3aff2ba31"}
+{"ts":"2026-12-29T10:49:51.765Z","step":"ai-opinion","test":"tests/ui/cart.spec.ts:24:ui","provider":"anthropic","model":"claude-sonnet-5-5","promptHash":"80d70ced73831af0","promptFile":"tests_ui_cart.spec.ts_24_ui","latencyMs":6294,"inputTokens":2359,"outputTokens":761,"outcome":"ok","classification":"TEST_SCRIPT_DEFECT"}
+{"ts":"2026-12-29T10:49:51.765Z","step":"analyze-end","classifications":{"TEST_SCRIPT_DEFECT":1}}
