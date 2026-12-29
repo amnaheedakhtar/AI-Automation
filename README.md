@@ -6,7 +6,7 @@ Production-style test automation for the public practice shop **https://automati
 - **isolated test data**: every test creates its own throw-away account and deletes it afterwards;
 - **GitHub Actions CI**: daily at 05:00 Pakistan time, on every pull request, and on demand;
 - **an RCA (root-cause analysis) agent** that classifies every failure from evidence, with an optional AI second opinion and a human approval gate;
-- **controlled fault-injection exercises** (FI-01, FI-02) with human-reviewed decisions;
+- **controlled fault-injection exercises** (FI-01, FI-02, and the stretch exercise FI-03) with human-reviewed decisions;
 - **governance**: security controls, an AI usage policy, a prompt and decision log, and a quality scorecard.
 
 Repository: https://github.com/amnaheedakhtar/AI-Automation · Reviewer: Naheed Akhtar
@@ -42,7 +42,7 @@ All numbers come from real CI runs. Details and links are in [docs/scorecard.md]
 | Full suite (run [51607053100](https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51607053100)) | 46 / 46 executed tests passed. 45 passed first time; 1 (AE-14) was flaky and passed on retry after an HTTP 503 from the site. 2 fault-injection tests skipped by design |
 | UI / API | 25 UI + integration tests, 12 API tests (14 APIs, positive and negative) |
 | Smoke stability | 4 runs on one commit: 3 passed; 1 was blocked by the site (HTTP 403), triaged and documented |
-| RCA on known injected faults | 2 / 2 correct (FI-01 `TEST_SCRIPT_DEFECT`, FI-02 `ENVIRONMENT_OR_NETWORK`) |
+| RCA on known injected faults | 3 / 3 correct (FI-01 `TEST_SCRIPT_DEFECT`, FI-02 `ENVIRONMENT_OR_NETWORK`, FI-03 `TIMING_OR_FLAKINESS`) |
 | Time to triage | About 6 minutes from failure to recorded decision (FI-01 and FI-02) |
 | Offline RCA and security unit tests | 22 / 22 |
 | Scheduled runs | 2 / 2 passed (26 Dec 2026). GitHub started them 4–5 hours after the scheduled time; see the scorecard |
@@ -347,7 +347,7 @@ Full records, with before/after runs, commit IDs, the RCA verdict, the rebuttal 
 |---|---|---|---|
 | **FI-01 script fault** | On branch `fault/fi-01-wrong-cart-total`, the expected cart total in AE-12 is changed (`bash tools/fault-injection/fi-01-create-branch.sh`) | `TEST_SCRIPT_DEFECT` 0.75, pointing at the changed spec file | Accepted; minimal fix `b0c4675`; the after-run passed (PR #1) |
 | **FI-02 network fault** | Inside the test only, `page.route` aborts the add-to-cart request (`npm run fi:02` or CI input `FI-02`) | `ENVIRONMENT_OR_NETWORK` 0.8, test-controlled, `PRODUCT_DEFECT` ruled out | Accepted; the control run without the fault passed |
-| FI-03 timing fault (stretch) | Delayed add-to-cart response inside the test, no sleeps (`npm run fi:03` or CI input `FI-03`) | Not run yet | — |
+| FI-03 timing fault (stretch) | Delayed add-to-cart response inside the test, no sleeps (`npm run fi:03` or CI input `FI-03`) | `TIMING_OR_FLAKINESS` 0.8 on 3 / 3 repeats; runner-up `LOCATOR_OR_UI_CHANGE` 0.6 | Accepted; isolation run with a 3 s delay passed 3 / 3 |
 
 Injected faults affect only this test context; nothing is sent to or changed on the real site. No product defect is claimed from injected behaviour.
 
@@ -399,8 +399,8 @@ docs/                              submission documents (below)
 | [docs/traceability.csv](docs/traceability.csv) | 24 scenarios → tests, oracles, evidence and status |
 | [docs/architecture.md](docs/architecture.md) | Framework, RCA agent and CI run-flow diagrams; design decisions |
 | [docs/assumptions-log.md](docs/assumptions-log.md) | Site behaviour assumed vs. observed |
-| [docs/fault-injection.md](docs/fault-injection.md) | FI-01, FI-02 records with reviewer decisions |
-| [docs/rca-evidence/](docs/rca-evidence/) | Original RCA bundles and reports: 2 injected failures + 1 normal run |
+| [docs/fault-injection.md](docs/fault-injection.md) | FI-01, FI-02, FI-03 records with reviewer decisions |
+| [docs/rca-evidence/](docs/rca-evidence/) | Original RCA bundles and reports: 3 injected failures + 1 normal run |
 | [docs/scorecard.md](docs/scorecard.md) | Pass rate, flaky rate, duration, RCA accuracy, time to triage, gates |
 | [docs/ai-policy.md](docs/ai-policy.md) | Where AI is used, model/provider choice, guardrails, cost |
 | [docs/security-controls.md](docs/security-controls.md) | Prompt-injection, redaction and schema controls, with tests |
@@ -417,7 +417,7 @@ docs/                              submission documents (below)
 - **Invoice format is undocumented:** the amount is checked only when it can be parsed.
 - **Search relevance oracle** is "the name contains the term".
 - **RCA rules are heuristics.** Every record is a hypothesis that needs human review. The AI second opinion has not been measured yet (no key configured).
-- **FI-03** (stretch) is implemented but not yet run in CI.
+- **Timing RCA depends on the fault label:** FI-03 was classified correctly because the test is labelled FI-03. A real, unlabelled slowdown would probably be classified as a locator problem (see `docs/fault-injection.md`).
 
 ---
 

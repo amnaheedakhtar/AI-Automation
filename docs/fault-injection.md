@@ -57,9 +57,14 @@ In CI: **Run workflow** with `fault_injection: FI-03`, `repeat_each: 3` (fault r
 | Human decision + date | Accepted `ENVIRONMENT_OR_NETWORK` (test-controlled), 2026-12-24. Reviewer: Naheed Akhtar |
 | Control run without injection (pass) | Manual run with `grep: @AE-11`, no fault injection: https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51612744168 (passed) |
 
-### FI-03 (optional)
+### FI-03 (stretch)
 | Item | Value |
 |---|---|
-| Repeat count / reproducibility | |
-| RCA classification | |
-| Isolation result (FI03_DELAY_MS=3000) | |
+| Command / commit | Manual run (`workflow_dispatch`, `fault_injection: FI-03`, `repeat_each: 3`, `fi03_delay_ms: 12000`) on `main`, commit `4f9608b`: https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52357329897 (artifact `qa-report-52357329897-1`). The delay is added inside the test's own `page.route` interceptor; the test itself has no sleeps |
+| Repeat count / reproducibility | **3 / 3 failed**, retries 0. Each attempt failed at the same assertion, `FI-03 modal within default expect timeout` (`tests/fault-injection/network-and-timing.spec.ts:40`, expected visible, received hidden), after 12.2–12.5 s, which matches the 12 s injected delay against the 10 s expect timeout |
+| Timing evidence (from rca-summary.md) | Failure screenshot shows the products page loaded normally (Blue Top, Rs. 500, Add to cart clicked; no cart modal). No first-party request failures or HTTP errors. Only 3 third-party Google Fonts requests failed (`mixed-content`), which RCA ignored as page noise |
+| RCA classification + confidence | `TIMING_OR_FLAKINESS`, 0.8, on all 3 attempts, no flags. Report states "Injected fault: FI-03 (test-controlled; not a product defect)". Runner-up `LOCATOR_OR_UI_CHANGE` 0.6; `ENVIRONMENT_OR_NETWORK`, `TEST_SCRIPT_DEFECT` and `PRODUCT_DEFECT` 0. Recommended action: "Expected failure… no fix and no re-run needed". Files: [`rca-evidence/fi-03-timing-fault/`](rca-evidence/fi-03-timing-fault/) |
+| AI hypothesis (if enabled) | Not enabled: deterministic mode (no `AI_API_KEY` configured) |
+| My rebuttal / checks performed | I agree with `TIMING_OR_FLAKINESS` (test-controlled). The fault reproduces every time at the same line, after the injected delay. The isolation run below changes only the delay and passes 3 / 3, so the cart modal, the locator and the site all work: the only cause is the response arriving after the 10 s wait. I reject the runner-up `LOCATOR_OR_UI_CHANGE` 0.6, because the same locator finds the modal when the response is faster. Weakness: the verdict rests on the FI-03 annotation. The evidence bundle does not record that the add-to-cart response was still pending when the assertion failed, so a real, unannotated slowdown would most likely be classified `LOCATOR_OR_UI_CHANGE` 0.6. Improvement for later: record first-party requests still pending at failure time and score them as timing evidence |
+| Human decision + date | Accepted `TIMING_OR_FLAKINESS` (test-controlled); runner-up `LOCATOR_OR_UI_CHANGE` rejected. 2026-12-28. Reviewer: Naheed Akhtar |
+| Isolation result (`fi03_delay_ms: 3000`) | https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52358151148: **3 / 3 passed** (5.6–5.8 s each), same commit and test, only the delay changed. Synchronisation issue isolated to the response time |
