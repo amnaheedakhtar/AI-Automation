@@ -1,0 +1,379 @@
+{
+  "run": {
+    "generatedAt": "2026-12-29T07:06:05.289Z",
+    "commitSha": "6a6f48456830cdda26ed8fbfee99ae0da381b1c4",
+    "branch": "main",
+    "event": "workflow_dispatch",
+    "runUrl": "https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52469643330",
+    "baseRef": "HEAD~1",
+    "changedFiles": [
+      "README.md",
+      "docs/fault-injection.md",
+      "docs/prompt-log.md",
+      "docs/rca-evidence/README.md",
+      "docs/rca-evidence/fi-03-timing-fault/bundle.json",
+      "docs/rca-evidence/fi-03-timing-fault/rca-report.json",
+      "docs/rca-evidence/fi-03-timing-fault/rca-summary.md",
+      "docs/scorecard.md",
+      "docs/traceability.csv"
+    ],
+    "reportFound": true,
+    "stats": {
+      "startTime": "2026-12-29T07:05:22.179Z",
+      "duration": 42177.966,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 3,
+      "flaky": 0,
+      "durationMs": 42178
+    }
+  },
+  "mode": "AI-assisted (anthropic/claude-sonnet-5-5) + deterministic rules",
+  "summary": {
+    "failures": 3,
+    "byClassification": {
+      "TIMING_OR_FLAKINESS": 3
+    }
+  },
+  "records": [
+    {
+      "scenario_id": "AE-11",
+      "test": "fault-injection/network-and-timing.spec.ts > FI-03 timing fault: delayed add-to-cart response",
+      "location": "tests/fault-injection/network-and-timing.spec.ts:24",
+      "classification": "TIMING_OR_FLAKINESS",
+      "confidence": 0.85,
+      "status": "HYPOTHESIS_PENDING_REVIEW",
+      "business_severity": "high",
+      "symptom": "Error: FI-03 modal within default expect timeout | Expected: visible | Received: hidden",
+      "first_failure": "tests/fault-injection/network-and-timing.spec.ts:40",
+      "evidence": [
+        {
+          "type": "trace",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/trace.zip"
+        },
+        {
+          "type": "screenshot",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/test-failed-1.png"
+        },
+        {
+          "type": "video",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/video.webm"
+        },
+        {
+          "type": "failing-assertion",
+          "path": "tests/fault-injection/network-and-timing.spec.ts:40"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        }
+      ],
+      "hypotheses": [
+        {
+          "category": "TIMING_OR_FLAKINESS",
+          "score": 0.8,
+          "evidence_for": [
+            "test-controlled response delay (FI-03 annotation)"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "LOCATOR_OR_UI_CHANGE",
+          "score": 0.6,
+          "evidence_for": [
+            "element not found / locator timeout with no code change and no request failures"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "ENVIRONMENT_OR_NETWORK",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "3 failed image/font/style request(s) ignored: page noise that cannot explain the assertion",
+            "no request failures or network errors captured"
+          ]
+        },
+        {
+          "category": "TEST_SCRIPT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "no test/src file changed in this diff"
+          ]
+        },
+        {
+          "category": "PRODUCT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "test-controlled fault injection (FI-03) — not a product defect"
+          ]
+        }
+      ],
+      "alternatives": [
+        "LOCATOR_OR_UI_CHANGE (0.6)"
+      ],
+      "validation": "Re-run isolated (npx playwright test tests/fault-injection/network-and-timing.spec.ts:24 --project=fault-injection --repeat-each=3 --retries=0); open trace (npx playwright show-trace test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/trace.zip); compare with diff HEAD~1..HEAD.",
+      "reproduction": "npx playwright test tests/fault-injection/network-and-timing.spec.ts:24 --project=fault-injection --repeat-each=3 --retries=0",
+      "recommended_action": "Expected failure: test-controlled fault injection (FI-03). No fix and no re-run needed; confirm the classification and record the decision in docs/fault-injection.md.",
+      "owner": "QA automation engineer (reviewer)",
+      "injected_fault": "FI-03",
+      "ai": {
+        "mode": "ai-assisted",
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5",
+        "latency_ms": 5903,
+        "opinion": {
+          "classification": "TIMING_OR_FLAKINESS",
+          "confidence": 0.72,
+          "rationale": "The test carries a fault-injection annotation (FI-03), so the delayed add-to-cart response is test-controlled and cannot be a product defect. The assertion failed because #cartModal stayed hidden for the full 10000ms expect timeout (23 polls resolved the element as hidden). That fits the injected delay exceeding the default expect timeout. The failed requests are third-party mixed-content blocks for fonts.googleapis.com stylesheets, which are page noise and do not explain the modal not appearing. There are no HTTP errors, and no test or source files changed (only docs and evidence files). The trace and screenshot exist but were not inspected, so the link between the delay and the failure is inferred and not confirmed. The error message ('modal within default expect timeout') suggests the test deliberately checks that the modal appears inside the default timeout, so this may be the expected outcome of the fault.",
+          "alternatives": [
+            "LOCATOR_OR_UI_CHANGE: the modal selector or behavior could have changed, but the element resolves and there is no UI-change evidence",
+            "TEST_SCRIPT_DEFECT: the injected delay may be longer than the assertion timeout by design or by mistake, which would make the test itself wrong",
+            "PRODUCT_DEFECT: ruled out because the fault is test-injected and not verified as product misbehavior"
+          ],
+          "validation": "Open the trace and check the add-to-cart request/response timing against the injected delay value. Confirm the modal opens once the delayed response arrives. Compare the delay with the 10000ms timeout in network-and-timing.spec.ts line ~24. Rerun without the injected delay to confirm the modal appears.",
+          "recommended_action": "Treat this as an expected fault-injection result if the test is meant to show the timing failure. Otherwise, either make the delay shorter than the timeout or raise the expect timeout above the delay, and assert the modal after the delayed response resolves. Ignore the Google Fonts mixed-content noise."
+        },
+        "agreement": "agrees"
+      },
+      "flags": [],
+      "requires_human_approval": true
+    },
+    {
+      "scenario_id": "AE-11",
+      "test": "fault-injection/network-and-timing.spec.ts > FI-03 timing fault: delayed add-to-cart response",
+      "location": "tests/fault-injection/network-and-timing.spec.ts:24",
+      "classification": "TIMING_OR_FLAKINESS",
+      "confidence": 0.85,
+      "status": "HYPOTHESIS_PENDING_REVIEW",
+      "business_severity": "high",
+      "symptom": "Error: FI-03 modal within default expect timeout | Expected: visible | Received: hidden",
+      "first_failure": "tests/fault-injection/network-and-timing.spec.ts:40",
+      "evidence": [
+        {
+          "type": "trace",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat1/trace.zip"
+        },
+        {
+          "type": "screenshot",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat1/test-failed-1.png"
+        },
+        {
+          "type": "video",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat1/video.webm"
+        },
+        {
+          "type": "failing-assertion",
+          "path": "tests/fault-injection/network-and-timing.spec.ts:40"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        }
+      ],
+      "hypotheses": [
+        {
+          "category": "TIMING_OR_FLAKINESS",
+          "score": 0.8,
+          "evidence_for": [
+            "test-controlled response delay (FI-03 annotation)"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "LOCATOR_OR_UI_CHANGE",
+          "score": 0.6,
+          "evidence_for": [
+            "element not found / locator timeout with no code change and no request failures"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "ENVIRONMENT_OR_NETWORK",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "3 failed image/font/style request(s) ignored: page noise that cannot explain the assertion",
+            "no request failures or network errors captured"
+          ]
+        },
+        {
+          "category": "TEST_SCRIPT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "no test/src file changed in this diff"
+          ]
+        },
+        {
+          "category": "PRODUCT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "test-controlled fault injection (FI-03) — not a product defect"
+          ]
+        }
+      ],
+      "alternatives": [
+        "LOCATOR_OR_UI_CHANGE (0.6)"
+      ],
+      "validation": "Re-run isolated (npx playwright test tests/fault-injection/network-and-timing.spec.ts:24 --project=fault-injection --repeat-each=3 --retries=0); open trace (npx playwright show-trace test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat1/trace.zip); compare with diff HEAD~1..HEAD.",
+      "reproduction": "npx playwright test tests/fault-injection/network-and-timing.spec.ts:24 --project=fault-injection --repeat-each=3 --retries=0",
+      "recommended_action": "Expected failure: test-controlled fault injection (FI-03). No fix and no re-run needed; confirm the classification and record the decision in docs/fault-injection.md.",
+      "owner": "QA automation engineer (reviewer)",
+      "injected_fault": "FI-03",
+      "ai": {
+        "mode": "ai-assisted",
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5",
+        "latency_ms": 5457,
+        "opinion": {
+          "classification": "TIMING_OR_FLAKINESS",
+          "confidence": 0.72,
+          "rationale": "The test carries a fault-injection annotation (FI-03) for a delayed add-to-cart response, so the delay is test-controlled. The assertion that #cartModal is visible failed after 10000ms. The locator resolved 23 times, but the modal stayed hidden. This fits the injected delay exceeding the default expect timeout, which the error message itself hints at ('modal within default expect timeout'). The request failures are three mixed-content font stylesheet blocks from fonts.googleapis.com. They are third-party page noise and cannot explain the modal staying hidden. There are no HTTP errors. The changed files are docs and RCA evidence only, with no test or source changes, so a test script defect is unlikely. A product defect is excluded because the fault is test-controlled. The trace and screenshot exist but were not inspected, so the claim that the delayed response was simply slower than the timeout is a hypothesis. I have not confirmed whether the add-to-cart request eventually completed or whether the injected delay was longer than 10s.",
+          "alternatives": [
+            "LOCATOR_OR_UI_CHANGE: the modal may not be triggered at all, but the element resolves and there is no UI-change evidence",
+            "TEST_SCRIPT_DEFECT: the injected delay or the expect timeout may be misconfigured, but no test file changed in this diff",
+            "UNKNOWN: if the trace shows the add-to-cart request never fired"
+          ],
+          "validation": "Open the trace and check the add-to-cart request timing against the injected delay. Confirm the modal becomes visible once the response arrives. Re-run FI-03 with the expect timeout raised above the injected delay. If the modal then appears, the cause is timing.",
+          "recommended_action": "Align the FI-03 expect timeout with the injected delay, or assert the expected behaviour during the delay, such as a loading state. Ignore the mixed-content font noise. Check the trace to confirm the delayed response and the modal's state."
+        },
+        "agreement": "agrees"
+      },
+      "flags": [],
+      "requires_human_approval": true
+    },
+    {
+      "scenario_id": "AE-11",
+      "test": "fault-injection/network-and-timing.spec.ts > FI-03 timing fault: delayed add-to-cart response",
+      "location": "tests/fault-injection/network-and-timing.spec.ts:24",
+      "classification": "TIMING_OR_FLAKINESS",
+      "confidence": 0.85,
+      "status": "HYPOTHESIS_PENDING_REVIEW",
+      "business_severity": "high",
+      "symptom": "Error: FI-03 modal within default expect timeout | Expected: visible | Received: hidden",
+      "first_failure": "tests/fault-injection/network-and-timing.spec.ts:40",
+      "evidence": [
+        {
+          "type": "trace",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat2/trace.zip"
+        },
+        {
+          "type": "screenshot",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat2/test-failed-1.png"
+        },
+        {
+          "type": "video",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat2/video.webm"
+        },
+        {
+          "type": "failing-assertion",
+          "path": "tests/fault-injection/network-and-timing.spec.ts:40"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        }
+      ],
+      "hypotheses": [
+        {
+          "category": "TIMING_OR_FLAKINESS",
+          "score": 0.8,
+          "evidence_for": [
+            "test-controlled response delay (FI-03 annotation)"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "LOCATOR_OR_UI_CHANGE",
+          "score": 0.6,
+          "evidence_for": [
+            "element not found / locator timeout with no code change and no request failures"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "ENVIRONMENT_OR_NETWORK",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "3 failed image/font/style request(s) ignored: page noise that cannot explain the assertion",
+            "no request failures or network errors captured"
+          ]
+        },
+        {
+          "category": "TEST_SCRIPT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "no test/src file changed in this diff"
+          ]
+        },
+        {
+          "category": "PRODUCT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "test-controlled fault injection (FI-03) — not a product defect"
+          ]
+        }
+      ],
+      "alternatives": [
+        "LOCATOR_OR_UI_CHANGE (0.6)"
+      ],
+      "validation": "Re-run isolated (npx playwright test tests/fault-injection/network-and-timing.spec.ts:24 --project=fault-injection --repeat-each=3 --retries=0); open trace (npx playwright show-trace test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat2/trace.zip); compare with diff HEAD~1..HEAD.",
+      "reproduction": "npx playwright test tests/fault-injection/network-and-timing.spec.ts:24 --project=fault-injection --repeat-each=3 --retries=0",
+      "recommended_action": "Expected failure: test-controlled fault injection (FI-03). No fix and no re-run needed; confirm the classification and record the decision in docs/fault-injection.md.",
+      "owner": "QA automation engineer (reviewer)",
+      "injected_fault": "FI-03",
+      "ai": {
+        "mode": "ai-assisted",
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5",
+        "latency_ms": 6065,
+        "opinion": {
+          "classification": "TIMING_OR_FLAKINESS",
+          "confidence": 0.72,
+          "rationale": "The test carries a fault-injection annotation (FI-03, 'delayed add-to-cart response'), so the delay is test-controlled and not a product defect. The assertion expected #cartModal to be visible within 10000ms, but the element was resolved 23 times and stayed hidden. That fits the injected delay exceeding the expect timeout, or the modal being triggered only after the delayed response. The 3 mixed-content failures for fonts.googleapis.com are third-party stylesheet noise and cannot explain a hidden modal. There are no http_errors and no first-party request failures. No test or source files changed (only docs/evidence files), so a test script defect is unlikely. The ERR_BLOCKED_BY_CLIENT console error is also unrelated noise. The trace and screenshot exist but were not reviewed, so the exact delay versus the timeout is unverified. That is why confidence is not higher.",
+          "alternatives": [
+            "TEST_SCRIPT_DEFECT: the injected delay may exceed the 10s expect timeout by design, or the test may not wait for the delayed response before asserting",
+            "LOCATOR_OR_UI_CHANGE: the modal may never open if the click did not register, but the locator resolved fine and nothing changed in the code",
+            "PRODUCT_DEFECT: the modal may fail to open after a slow response, but this is unproven and the fault is test-injected"
+          ],
+          "validation": "Inspect the trace for the injected delay duration against the 10000ms expect timeout. Check whether the add-to-cart response eventually arrived and whether #cartModal opened afterward. Re-run FI-03 with the assertion timeout set above the injected delay and confirm the modal appears.",
+          "recommended_action": "Check whether the FI-03 assertion is meant to expect the modal within the default timeout under the injected delay. If the delay is meant to be tolerated, raise the expect timeout or wait on the delayed add-to-cart response before asserting. If the failure is the intended outcome of the fault, treat it as a documented expected result rather than a bug. Ignore the Google Fonts mixed-content noise."
+        },
+        "agreement": "agrees"
+      },
+      "flags": [],
+      "requires_human_approval": true
+    }
+  ]
+}

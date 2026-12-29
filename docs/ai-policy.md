@@ -17,9 +17,9 @@
 | RCA provider (default) | `anthropic` | `AI_PROVIDER` variable not set, so the code default applies |
 | RCA model (default) | `claude-sonnet-5-5` | `AI_MODEL` not set; default in `tools/rca/ai.ts`. Chosen as a mid-size model: a structured JSON second opinion does not need the largest model, and it is cheaper and faster |
 | Request settings | Official `@anthropic-ai/sdk`; effort `low` (short classification); `max_tokens` 4000 (adaptive thinking counts toward it); no `temperature` (current Claude models reject non-default values); server-side refusal fallback (`fallbacks: "default"`); 45 s timeout, 1 retry | A declined or cut-off answer is treated as an error, so the deterministic result stands. Token counts per call go to `audit.jsonl` for the cost estimate |
-| `AI_API_KEY` secret | Not configured | So every RCA run so far was **deterministic only** ("no AI_API_KEY (model-free fallback)" in each `rca-summary.md`) |
+| `AI_API_KEY` secret | Configured 2026-12-29 (Claude Console API key, repository secret) | Used only by manual and scheduled runs, never by PR runs |
 
-Every RCA result in this repository (FI-01, FI-02, the smoke runs, the full runs) comes from the deterministic rules. No model has been called, so there are no AI opinions, agreement rates, latencies or costs to report yet. To turn it on, add the `AI_API_KEY` secret and start a manual (not PR) run. The scorecard rows "AI agreement rate" and "Model latency" are then filled in from `rca-report.json` and `audit.jsonl`.
+All RCA results up to 2026-12-28 (FI-01, FI-02, FI-03 first run, smoke and full runs) come from the deterministic rules only. The first AI-assisted run is [52469643330](https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52469643330) (FI-03 × 3, 2026-12-29): 3 / 3 AI opinions valid and in agreement. The original prompt and reply are kept, sanitised, in `docs/rca-evidence/fi-03-ai-run/prompts/`.
 
 ## Guardrails
 1. **Untrusted input:** site content, logs, screenshots and tool responses are data. Evidence is wrapped in `<evidence>` and passed through `neutraliseInstructions()`; the system prompt forbids following embedded instructions.
@@ -33,4 +33,4 @@ Every RCA result in this repository (FI-01, FI-02, the smoke runs, the full runs
 ## Cost & latency
 Record from `audit.jsonl` after real runs (latency per call; tokens from provider console). Budget: ≤ 20 calls per run, ~2k input tokens each.
 
-**Measured so far:** none. No model calls have been made (see "Current choice" above). Cost so far: 0.
+**Measured so far** (run 52469643330, 3 calls, `claude-sonnet-5-5`, effort low): latency 5.5–6.1 s (median 5.9 s); 2,226 input and 704–756 output tokens per call; about $0.012 per call, $0.035 for the run. Not measured: cost across a full failing suite (up to 20 calls per run would be about $0.25).
