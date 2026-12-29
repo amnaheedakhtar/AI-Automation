@@ -33,7 +33,7 @@ Good candidates from this project:
   - Confirmed this was not the planted FI-01 fault (FI-01 edits `tests/ui/cart.spec.ts`, not `money.ts`).
 - **What I changed and why:** `parsePrice` now matches `/\d[\d,]*(?:\.\d+)?/` and removes thousands commas: `"Rs. 500"` → 500, `"Rs. 1,500"` → 1500, text with no number still throws. Checked against those inputs; `npm run check` and the 9 RCA unit tests pass. Confirmed in CI: AE-12 ×2, AE-15 and AE-17 all passed in run https://github.com/amnaheedakhtar/AI-Automation/actions/runs/51607053100 (2026-12-24).
 - **Process note:** this fix was pushed straight to `main`. On re-reading handout §13 (agent edits go to a separate branch), every later change went through a branch and a pull request.
-- **Evidence (file / commit / run):** `src/utils/money.ts`; defect present in commit `78e6063`, fixed in `282dc55`; CI run https://github.com/amnaheedakhtar/AutomationAssignment/actions/runs/50247500325 (earlier repository, now private; available on request) (in the earlier repository, where this history was first pushed) (`reports/rca/rca-summary.md` in its artifact).
+- **Evidence (file / commit / run):** `src/utils/money.ts`; defect present in commit `78e6063`, fixed in `282dc55`; CI run 50247500325 in the earlier repository, where this history was first pushed (now private, so the link is not public; available on request; `reports/rca/rca-summary.md` in its artifact). Both commits are in this repository's history.
 - **Decision:** accepted (fix committed and pushed on request, 2026-12-18) — reviewer: Naheed Akhtar
 
 ### #2 — Sequential CI batches: my design, adjusted by the AI

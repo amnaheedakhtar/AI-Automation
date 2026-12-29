@@ -13,6 +13,49 @@ Repository: https://github.com/amnaheedakhtar/AI-Automation · Reviewer: Naheed 
 
 ---
 
+## Quick start: how to run this
+
+You need **Node.js 22** (20+ works), **npm** and **Git**. Full details are in [Setup](#3-setup) and [Running the tests](#4-running-the-tests).
+
+### A. On your computer
+
+```bash
+# 1. Get the code and install
+git clone https://github.com/amnaheedakhtar/AI-Automation.git
+cd AI-Automation
+npm ci
+npx playwright install --with-deps chromium
+
+# 2. Check the setup (no network needed): type-check + lint, then 36 RCA/security unit tests
+npm run check
+npm run test:rca-unit
+
+# 3. Run tests against the live site
+npm run test:smoke                  # 7 quick smoke tests
+npx playwright test --grep @AE-12   # one scenario
+npm test                            # everything
+npm run report                      # open the HTML report
+
+# 4. After a failure: build the RCA report (no AI key needed)
+npm run rca
+cat reports/rca/rca-summary.md      # PowerShell: Get-Content reports/rca/rca-summary.md
+```
+
+If the UI tests time out and the screenshot shows *"Please wait while your request is being verified…"*, the site's bot check is blocking your network. Use option B; this project does not try to bypass the check.
+
+### B. In GitHub Actions (recommended)
+
+1. Open the repository → **Actions** → **Playwright QA + AI RCA** → **Run workflow**.
+2. Pick the branch (normally `main`) and, optionally, fill in:
+   - `grep`: a tag such as `@smoke`, `@P0` or `@AE-12` (leave empty for the full suite, about 8 minutes);
+   - `fault_injection`: `FI-02` or `FI-03` to run a fault-injection exercise (**expected to fail**).
+3. Click **Run workflow** and wait for it to finish.
+4. Open the run: the **summary page** shows the RCA and quality summary. Under **Artifacts**, download `qa-report-<run id>-1`, unzip it, and open `playwright-report/index.html` or `reports/rca/rca-summary.md`.
+
+The workflow also runs on every pull request and daily at 05:00 Pakistan time. The AI second opinion runs only if the `AI_API_KEY` repository secret is set, and never on pull requests; without it, RCA runs in deterministic mode.
+
+---
+
 ## Contents
 1. [Results at a glance](#1-results-at-a-glance)
 2. [Prerequisites](#2-prerequisites)
@@ -43,7 +86,7 @@ All numbers come from real CI runs. Details and links are in [docs/scorecard.md]
 | UI / API | 25 UI + integration tests, 12 API tests (14 APIs, positive and negative) |
 | Smoke stability | 4 runs on one commit: 3 passed; 1 was blocked by the site (HTTP 403), triaged and documented |
 | RCA on known injected faults | 3 / 3 correct (FI-01 `TEST_SCRIPT_DEFECT`, FI-02 `ENVIRONMENT_OR_NETWORK`, FI-03 `TIMING_OR_FLAKINESS`) |
-| AI second opinion | 3 / 3 agreed with the rules on FI-03; median 5.9 s and about $0.012 per call (run 52469643330) |
+| AI second opinion | 6 / 6 agreed with the rules and the reviewer across FI-01, FI-02 and FI-03; median 5.7 s and about $0.012 per call |
 | Time to triage | About 6 minutes from failure to recorded decision (FI-01 and FI-02) |
 | Offline RCA, AI-merge, quality-report and security unit tests | 36 / 36 |
 | Scheduled runs | 2 / 2 passed (26 Dec 2026). GitHub started them 4–5 hours after the scheduled time; see the scorecard |
