@@ -161,6 +161,13 @@ jobs:
           AI_MODEL: ${{ vars.AI_MODEL || '' }}
         run: npm run rca:analyze
 
+      # Quality reporting agent: pass/flaky rate, duration, RCA and AI summary -> job summary.
+      # Reports only; the release decision stays with a human. Cannot change the job result.
+      - name: Quality summary
+        if: always()
+        continue-on-error: true
+        run: npm run report:quality
+
       - name: Upload reports and RCA artifacts
         if: always()
         uses: actions/upload-artifact@v4

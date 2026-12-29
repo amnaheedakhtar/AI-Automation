@@ -4,7 +4,7 @@ Evidence for the mandatory gate "demonstration of prompt/skill and security cont
 
 ## How to demonstrate (offline, about 2 seconds)
 ```bash
-npx playwright test --project=rca-unit        # 22 tests: 16 RCA rules + 6 security (SEC-1..6)
+npx playwright test --project=rca-unit        # 36 tests: RCA rules, AI merge rules, AI call budget, quality summary, security (SEC-1..6)
 AI_DISABLED=true npm run rca                  # deterministic RCA bundle with AI switched off
 ```
 The security tests live in `tools/rca/security.spec.ts`. They need no browser, network or model, and they also run in every CI run (smoke batch).
@@ -42,6 +42,7 @@ Website text, logs, screenshots and tool output are data, never instructions.
 
 | Control | Where |
 |---|---|
+| `main` is protected by the ruleset `protect-main` (2026-12-29): pull request required, required status check `qa` must pass, no force pushes, no branch deletion, empty bypass list. Nobody, including the AI assistant, can push straight to `main` any more | GitHub → Settings → Rules → Rulesets |
 | The job's token is read-only: `permissions: contents: read` | `.github/workflows/playwright.yml:31` |
 | Workflow inputs are passed through environment variables, never pasted into shell scripts (prevents command injection) | `.github/workflows/playwright.yml:38` onwards |
 | The `pause_seconds` input is checked: anything that is not 0–600 falls back to 120 s. A value like `5; rm -rf /` is rejected | `tools/ci/pause.sh` (tested 2026-12-23, prompt-log #2) |

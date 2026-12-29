@@ -64,7 +64,8 @@ flowchart TD
   SINGLE --> COLLECT
   MERGE --> COLLECT[rca:collect<br/>deterministic bundle]
   COLLECT --> ANALYZE[rca:analyze<br/>rules + optional AI<br/>no secrets on PR runs]
-  ANALYZE --> UP[Upload reports + RCA artifacts]
+  ANALYZE --> QS[report:quality<br/>pass/flaky rate, RCA, AI cost<br/>release hint for a human]
+  QS --> UP[Upload reports + RCA artifacts]
   UP --> STATUS[Job status = test batches only]
 ```
 

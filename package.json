@@ -23,7 +23,8 @@
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "check": "npm run typecheck && npm run lint"
+    "check": "npm run typecheck && npm run lint",
+    "report:quality": "tsx tools/rca/quality.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

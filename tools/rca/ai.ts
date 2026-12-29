@@ -51,6 +51,7 @@ export function buildPrompt(f: FailureItem, changedFiles: string[], hypotheses: 
     stack_head: clip(f.firstError.stack.split('\n').slice(0, 8).join('\n'), 800),
     request_failures: f.evidence?.requestFailures?.slice(0, 8),
     http_errors: f.evidence?.httpErrors?.slice(0, 8),
+    pending_requests: f.evidence?.pendingRequests?.slice(0, 8),
     console_errors: f.evidence?.consoleErrors?.slice(0, 5),
     annotations: f.annotations,
     artifacts_present: { trace: !!f.artifacts.trace, screenshot: !!f.artifacts.screenshot },
@@ -104,6 +105,16 @@ async function callModel(cfg: AiConfig, prompt: string): Promise<ModelReply> {
   return { text, inputTokens: msg.usage.input_tokens, outputTokens: msg.usage.output_tokens };
 }
 
+const promptFileCount = new Map<string, number>();
+
+/** Repeats of one test share an id: number them so every prompt/reply pair is kept (1st: id, 2nd: id.2, ...). */
+export function promptFileBase(id: string): string {
+  const safe = id.replace(/[^A-Za-z0-9._-]+/g, '_');
+  const n = (promptFileCount.get(safe) ?? 0) + 1;
+  promptFileCount.set(safe, n);
+  return n === 1 ? safe : `${safe}.${n}`;
+}
+
 export function audit(entry: Record<string, unknown>): void {
   mkdirSync(OUT, { recursive: true });
   appendFileSync(path.join(OUT, 'audit.jsonl'), `${JSON.stringify({ ts: new Date().toISOString(), ...entry })}\n`);
@@ -118,7 +129,7 @@ export async function aiOpinion(
   const prompt = buildPrompt(f, changedFiles, hypotheses);
   const promptHash = createHash('sha256').update(prompt).digest('hex').slice(0, 16);
   mkdirSync(path.join(OUT, 'prompts'), { recursive: true });
-  const safeId = f.id.replace(/[^A-Za-z0-9._-]+/g, '_');
+  const safeId = promptFileBase(f.id);
   writeFileSync(path.join(OUT, 'prompts', `${safeId}.prompt.txt`), `SYSTEM:\n${SYSTEM}\n\nUSER:\n${prompt}\n`);
 
   const t0 = Date.now();
@@ -131,14 +142,14 @@ export async function aiOpinion(
     const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
     const parsed = AiOpinionSchema.safeParse(JSON.parse(json));
     if (!parsed.success) {
-      audit({ step: 'ai-opinion', test: f.id, provider: cfg.provider, model: cfg.model, promptHash, latencyMs, ...tokens, outcome: 'invalid-schema' });
+      audit({ step: 'ai-opinion', test: f.id, provider: cfg.provider, model: cfg.model, promptHash, promptFile: safeId, latencyMs, ...tokens, outcome: 'invalid-schema' });
       return { error: 'model output failed schema validation', latencyMs };
     }
-    audit({ step: 'ai-opinion', test: f.id, provider: cfg.provider, model: cfg.model, promptHash, latencyMs, ...tokens, outcome: 'ok', classification: parsed.data.classification });
+    audit({ step: 'ai-opinion', test: f.id, provider: cfg.provider, model: cfg.model, promptHash, promptFile: safeId, latencyMs, ...tokens, outcome: 'ok', classification: parsed.data.classification });
     return { opinion: parsed.data, latencyMs };
   } catch (e) {
     const latencyMs = Date.now() - t0;
-    audit({ step: 'ai-opinion', test: f.id, provider: cfg.provider, model: cfg.model, promptHash, latencyMs, outcome: 'error', error: (e as Error).message });
+    audit({ step: 'ai-opinion', test: f.id, provider: cfg.provider, model: cfg.model, promptHash, promptFile: safeId, latencyMs, outcome: 'error', error: (e as Error).message });
     return { error: (e as Error).message, latencyMs };
   }
 }

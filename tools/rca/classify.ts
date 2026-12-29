@@ -27,6 +27,8 @@ export interface Signals {
   siteBlocked: string | null;
   /** Failed requests for images, fonts, styles or media: page noise, not evidence. */
   staticRequestFailures: number;
+  /** First-party page/API request still waiting for a response when the test failed (e.g. "GET /add_to_cart/1, 10.2 s"), else null. */
+  slowPending: string | null;
   testFileChanged: boolean;
   testCodeChanged: boolean;
   pageObjectChanged: boolean;
@@ -39,6 +41,16 @@ const STATIC_TYPES = new Set(['image', 'font', 'stylesheet', 'media']);
 const STATIC_URL = /\/get_product_picture\/|\.(png|jpe?g|gif|svg|webp|ico|css|js|woff2?|ttf)(\?|$)/i;
 const isStatic = (r: { url: string; resourceType?: string }) =>
   r.resourceType ? STATIC_TYPES.has(r.resourceType) : STATIC_URL.test(r.url);
+/** A request waiting this long when an assertion gives up is timing evidence. */
+export const SLOW_PENDING_MS = 5_000;
+
+function slowPendingRequest(f: FailureItem): string | null {
+  const slow = (f.evidence?.pendingRequests ?? [])
+    .filter((r) => r.firstParty && !isStatic(r) && r.ageMs >= SLOW_PENDING_MS)
+    .sort((a, b) => b.ageMs - a.ageMs)[0];
+  return slow ? `${slow.method} ${slow.url} still waiting for a response after ${(slow.ageMs / 1000).toFixed(1)} s` : null;
+}
+
 /** Statuses a site uses to refuse, rate-limit or shed load. */
 const BLOCK_STATUS = new Set([403, 429, 503]);
 
@@ -80,6 +92,7 @@ export function extractSignals(f: FailureItem, run: RunMeta): Signals {
     nonJsonApi: /non-JSON body/i.test(text),
     siteBlocked: siteBlockReason(f, text),
     staticRequestFailures: all.length - req.length,
+    slowPending: slowPendingRequest(f),
     testFileChanged: changed.includes(f.file),
     testCodeChanged: changed.some((c) => /^(tests|src)\//.test(c)),
     pageObjectChanged: changed.some((c) => /^src\/pages\//.test(c)),
@@ -120,7 +133,7 @@ export function classify(f: FailureItem, run: RunMeta): { signals: Signals; hypo
   }
 
   // --- Locator / UI change ---
-  if (s.locatorTimeout && !s.testCodeChanged && s.firstPartyRequestFailures === 0 && !s.siteBlocked) {
+  if (s.locatorTimeout && !s.testCodeChanged && s.firstPartyRequestFailures === 0 && !s.siteBlocked && !s.slowPending) {
     add('LOCATOR_OR_UI_CHANGE', 0.6, 'element not found / locator timeout with no code change and no request failures');
   }
 
@@ -128,6 +141,9 @@ export function classify(f: FailureItem, run: RunMeta): { signals: Signals; hypo
   if (s.passedOnRetry) add('TIMING_OR_FLAKINESS', 0.75, `failed then passed on retry (${f.attempts} attempts)`);
   if (s.testTimeout && !s.locatorTimeout && !s.valueMismatch) add('TIMING_OR_FLAKINESS', 0.45, 'overall test timeout without a specific assertion');
   if (s.injectedFault === 'FI-03') add('TIMING_OR_FLAKINESS', 0.8, 'test-controlled response delay (FI-03 annotation)');
+  if (s.slowPending && (s.locatorTimeout || s.testTimeout)) {
+    add('TIMING_OR_FLAKINESS', 0.75, `waited element never appeared while a first-party request was pending: ${s.slowPending}`);
+  }
 
   // --- Data / state ---
   if (s.dataConflict) add('TEST_DATA_OR_STATE', 0.7, 'data conflict message (account exists / fixture setup failed)');
@@ -146,6 +162,10 @@ export function classify(f: FailureItem, run: RunMeta): { signals: Signals; hypo
   if (s.firstPartyRequestFailures > 0 || s.netError) {
     against('PRODUCT_DEFECT', 'network failures present: symptom may be downstream of transport failure');
     against('LOCATOR_OR_UI_CHANGE', 'element missing is explained by failed request');
+  }
+  if (s.slowPending) {
+    against('LOCATOR_OR_UI_CHANGE', `the page was still waiting for a response (${s.slowPending}): the element may not have appeared yet`);
+    against('PRODUCT_DEFECT', 'a slow response is not proof of wrong behaviour; re-run and compare timings first');
   }
   if (s.siteBlocked) {
     against('LOCATOR_OR_UI_CHANGE', 'the site did not serve the real page, so no element could be found');

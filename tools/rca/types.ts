@@ -32,6 +32,8 @@ export interface FailureEvidence {
   httpErrors?: Array<{ status: number; url: string; method: string; resourceType?: string }>;
   /** Known site block/outage page detected on the page at failure time (marker only, no page text). */
   blockPage?: 'verification' | 'queue-full' | null;
+  /** Requests still waiting for a response when the test failed (recorded from 2026-12-29). */
+  pendingRequests?: Array<{ method: string; url: string; resourceType: string; firstParty: boolean; ageMs: number }>;
 }
 
 export interface FailureItem {

@@ -31,6 +31,6 @@ All RCA results up to 2026-12-28 (FI-01, FI-02, FI-03 first run, smoke and full 
 7. **Fallback:** no key / error / timeout → deterministic RCA; job status unaffected.
 
 ## Cost & latency
-Record from `audit.jsonl` after real runs (latency per call; tokens from provider console). Budget: ≤ 20 calls per run, ~2k input tokens each.
+Record from `audit.jsonl` after real runs (latency per call; tokens from provider console). Budget: ≤ 20 calls per run, enforced in code (`MAX_AI_CALLS` in `tools/rca/analyze.ts`; later failures stay deterministic and `audit.jsonl` records `ai-budget-reached`), ~2k input tokens each.
 
 **Measured so far** (run 52469643330, 3 calls, `claude-sonnet-5-5`, effort low): latency 5.5–6.1 s (median 5.9 s); 2,226 input and 704–756 output tokens per call; about $0.012 per call, $0.035 for the run. Not measured: cost across a full failing suite (up to 20 calls per run would be about $0.25).

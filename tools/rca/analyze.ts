@@ -12,7 +12,7 @@ import path from 'node:path';
 import { collect } from './collect';
 import { classify, decide, DECISION_THRESHOLD, type Signals } from './classify';
 import { aiConfig, aiOpinion, audit } from './ai';
-import type { Bundle, Category, FailureItem, RcaRecord } from './types';
+import type { AiOpinion, Bundle, Category, FailureItem, RcaRecord } from './types';
 
 const OUT = 'reports/rca';
 
@@ -72,9 +72,57 @@ function evidenceList(f: FailureItem, s: Signals): RcaRecord['evidence'] {
     ev.push({ type: r.firstParty ? 'request-failure(first-party)' : 'request-failure(third-party)', detail: `${r.method} ${r.url} -> ${r.failure}` });
   }
   for (const h of f.evidence?.httpErrors?.slice(0, 5) ?? []) ev.push({ type: 'http-error', detail: `${h.method} ${h.url} -> ${h.status}` });
+  if (s.slowPending) ev.push({ type: 'pending-request', detail: s.slowPending });
   if (s.testFileChanged || s.testCodeChanged) ev.push({ type: 'code-diff', detail: 'test/src files changed since base ref (see run.changedFiles)' });
   if (f.passedOnRetry) ev.push({ type: 'retry', detail: `passed on retry after ${f.attempts - 1} failure(s)` });
   return ev;
+}
+
+/** Cost and time budget (agents/orchestrator.md): at most this many model calls per run. */
+export const MAX_AI_CALLS = 20;
+
+/** Which failures get an AI opinion: the first MAX_AI_CALLS, in report order; the rest stay deterministic. */
+export function aiCallPlan(failures: number, enabled: boolean): boolean[] {
+  return Array.from({ length: failures }, (_, i) => enabled && i < MAX_AI_CALLS);
+}
+
+/**
+ * Merge rules for the optional AI opinion. Pure function (unit-tested with simulated replies).
+ * The AI can raise or lower confidence a little, and can propose a category only where the
+ * rules had none; it can never turn an injected fault into PRODUCT_DEFECT.
+ */
+export function mergeAiOpinion(
+  rules: { classification: Category; confidence: number },
+  opinion: Pick<AiOpinion, 'classification' | 'confidence'>,
+  injectedFault: string | null,
+): { classification: Category; confidence: number; agreement: 'agrees' | 'disagrees'; flags: string[] } {
+  const flags: string[] = [];
+  let { classification, confidence } = rules;
+  let agreement: 'agrees' | 'disagrees';
+  let aiClass = opinion.classification;
+  if (injectedFault && aiClass === 'PRODUCT_DEFECT') {
+    flags.push('AI_PRODUCT_DEFECT_ON_INJECTED_FAULT_REJECTED');
+    aiClass = 'UNKNOWN';
+  }
+  if (aiClass === classification) {
+    agreement = 'agrees';
+    confidence = Math.min(0.95, Math.round((confidence + 0.05) * 100) / 100);
+  } else if (classification === 'UNKNOWN' && aiClass !== 'UNKNOWN' && opinion.confidence >= 0.6) {
+    // AI may propose a category only where rules had none — capped and flagged.
+    agreement = 'disagrees';
+    classification = aiClass === 'PRODUCT_DEFECT' ? 'UNKNOWN' : aiClass;
+    confidence = Math.min(0.6, opinion.confidence);
+    flags.push('AI_PROPOSED_CATEGORY_REVIEW_REQUIRED');
+  } else {
+    agreement = 'disagrees';
+    confidence = Math.max(0.05, Math.round((confidence - 0.1) * 100) / 100);
+    flags.push('AI_DISAGREES_REVIEW_REQUIRED');
+  }
+  if (confidence < DECISION_THRESHOLD && classification !== 'UNKNOWN') {
+    classification = 'UNKNOWN';
+    flags.push('BELOW_DECISION_THRESHOLD_AFTER_MERGE');
+  }
+  return { classification, confidence, agreement, flags };
 }
 
 async function analyzeOne(f: FailureItem, bundle: Bundle, cfg: ReturnType<typeof aiConfig>): Promise<RcaRecord> {
@@ -90,29 +138,10 @@ async function analyzeOne(f: FailureItem, bundle: Bundle, cfg: ReturnType<typeof
     if (r.error) ai.error = r.error;
     if (r.opinion) {
       ai.opinion = r.opinion;
-      let aiClass = r.opinion.classification;
-      if (signals.injectedFault && aiClass === 'PRODUCT_DEFECT') {
-        flags.push('AI_PRODUCT_DEFECT_ON_INJECTED_FAULT_REJECTED');
-        aiClass = 'UNKNOWN';
-      }
-      if (aiClass === classification) {
-        ai.agreement = 'agrees';
-        confidence = Math.min(0.95, Math.round((confidence + 0.05) * 100) / 100);
-      } else if (classification === 'UNKNOWN' && aiClass !== 'UNKNOWN' && r.opinion.confidence >= 0.6) {
-        // AI may propose a category only where rules had none — capped and flagged.
-        ai.agreement = 'disagrees';
-        classification = aiClass === 'PRODUCT_DEFECT' ? 'UNKNOWN' : aiClass;
-        confidence = Math.min(0.6, r.opinion.confidence);
-        flags.push('AI_PROPOSED_CATEGORY_REVIEW_REQUIRED');
-      } else {
-        ai.agreement = 'disagrees';
-        confidence = Math.max(0.05, Math.round((confidence - 0.1) * 100) / 100);
-        flags.push('AI_DISAGREES_REVIEW_REQUIRED');
-      }
-      if (confidence < DECISION_THRESHOLD && classification !== 'UNKNOWN') {
-        classification = 'UNKNOWN';
-        flags.push('BELOW_DECISION_THRESHOLD_AFTER_MERGE');
-      }
+      const merged = mergeAiOpinion({ classification, confidence }, r.opinion, signals.injectedFault);
+      ({ classification, confidence } = merged);
+      ai.agreement = merged.agreement;
+      flags.push(...merged.flags);
     }
   } else {
     ai.agreement = 'not-applicable';
@@ -193,7 +222,13 @@ export async function analyze(): Promise<void> {
   audit({ step: 'analyze-start', failures: bundle.failures.length, mode: aiNote, commit: bundle.run.commitSha });
 
   const records: RcaRecord[] = [];
-  for (const f of bundle.failures) records.push(await analyzeOne(f, bundle, cfg));
+  const plan = aiCallPlan(bundle.failures.length, cfg.enabled);
+  if (cfg.enabled && plan.includes(false)) {
+    audit({ step: 'ai-budget-reached', limit: MAX_AI_CALLS, failures: bundle.failures.length, deterministicOnly: plan.filter((p) => !p).length });
+  }
+  for (const [i, f] of bundle.failures.entries()) {
+    records.push(await analyzeOne(f, bundle, plan[i] ? cfg : { ...cfg, enabled: false, reason: `AI call budget of ${MAX_AI_CALLS} per run reached` }));
+  }
 
   const counts = records.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.classification]: (acc[r.classification] ?? 0) + 1 }), {});
   const report = { run: bundle.run, mode: aiNote, summary: { failures: records.length, byClassification: counts }, records };

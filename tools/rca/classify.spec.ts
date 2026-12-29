@@ -142,3 +142,37 @@ test('injected fault gets "expected failure, no fix needed" as its action', () =
   expect(action).toContain('Expected failure');
   expect(action).not.toContain('re-run when');
 });
+
+// --- Slow pending request (recorded from 2026-12-29): timing without relying on the FI-03 label ---
+const pending = (ageMs: number, url = 'https://automationexercise.com/add_to_cart/1', resourceType = 'xhr') => ({
+  requestFailures: [], httpErrors: [],
+  pendingRequests: [{ method: 'GET', url, resourceType, firstParty: true, ageMs }],
+});
+
+test('unlabelled slow response: element waited for + first-party request pending 10 s => TIMING_OR_FLAKINESS, not LOCATOR_OR_UI_CHANGE', () => {
+  const f = failure({ firstError: { message: LOCATOR, stack: '' }, evidence: pending(10_200) });
+  const { hypotheses } = classify(f, run());
+  const v = verdict(f, run());
+  expect(v.classification).toBe('TIMING_OR_FLAKINESS');
+  expect(v.confidence).toBe(0.75);
+  const loc = hypotheses.find((h) => h.category === 'LOCATOR_OR_UI_CHANGE');
+  expect(loc?.score ?? 0).toBe(0);
+  expect(loc?.evidence_against.join(' ')).toContain('still waiting for a response');
+});
+
+test('short or static pending requests are not timing evidence: locator timeout stays LOCATOR_OR_UI_CHANGE', () => {
+  const short = failure({ firstError: { message: LOCATOR, stack: '' }, evidence: pending(800) });
+  expect(verdict(short, run()).classification).toBe('LOCATOR_OR_UI_CHANGE');
+  const image = failure({ firstError: { message: LOCATOR, stack: '' }, evidence: pending(10_000, 'https://automationexercise.com/get_product_picture/1', 'image') });
+  expect(verdict(image, run()).classification).toBe('LOCATOR_OR_UI_CHANGE');
+});
+
+test('FI-03 with pending evidence: TIMING_OR_FLAKINESS 0.8 and the locator runner-up is gone', () => {
+  const f = failure({
+    firstError: { message: LOCATOR, stack: '' }, evidence: pending(10_100),
+    annotations: [{ type: 'fault-injection', description: 'FI-03' }],
+  });
+  const { hypotheses } = classify(f, run());
+  expect(verdict(f, run())).toMatchObject({ classification: 'TIMING_OR_FLAKINESS', confidence: 0.8 });
+  expect(hypotheses.filter((h) => h.score > 0).map((h) => h.category)).toEqual(['TIMING_OR_FLAKINESS']);
+});

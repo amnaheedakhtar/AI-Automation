@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page, type Request } from '@playwright/test';
 import { env } from '../../config/env';
 import { AutomationExerciseApi } from '../api/AutomationExerciseApi';
 import { buildUser, type UserData } from '../data/user';
@@ -48,11 +48,16 @@ export const test = base.extend<Fixtures>({
     const consoleErrors: string[] = [];
     const requestFailures: Array<Record<string, unknown>> = [];
     const httpErrors: Array<Record<string, unknown>> = [];
+    // Requests still in flight when the test fails are timing evidence (a slow response, not a missing element).
+    const inFlight = new Map<Request, number>();
 
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(clip(redact(msg.text()), 300));
     });
+    page.on('request', (req) => inFlight.set(req, Date.now()));
+    page.on('requestfinished', (req) => inFlight.delete(req));
     page.on('requestfailed', (req) => {
+      inFlight.delete(req);
       if (BLOCKED.test(req.url())) return; // our own noise policy, not evidence
       const host = safeHost(req.url());
       requestFailures.push({
@@ -72,6 +77,16 @@ export const test = base.extend<Fixtures>({
     await use(page);
 
     if (testInfo.status !== testInfo.expectedStatus) {
+      const failedAt = Date.now();
+      const pendingRequests = [...inFlight.entries()]
+        .filter(([req]) => !BLOCKED.test(req.url()))
+        .map(([req, started]) => ({
+          method: req.method(),
+          url: sanitizeUrl(req.url()),
+          resourceType: req.resourceType(),
+          firstParty: safeHost(req.url()) === FIRST_PARTY,
+          ageMs: failedAt - started,
+        }));
       const evidence = {
         scenario: testInfo.tags,
         pageUrlAtFailure: sanitizeUrl(page.url()),
@@ -79,6 +94,7 @@ export const test = base.extend<Fixtures>({
         consoleErrors: consoleErrors.slice(-20),
         requestFailures: requestFailures.slice(-20),
         httpErrors: httpErrors.slice(-20),
+        pendingRequests: pendingRequests.slice(-20),
         annotations: testInfo.annotations,
       };
       await testInfo.attach('rca-evidence', {
