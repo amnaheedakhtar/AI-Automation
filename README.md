@@ -43,6 +43,7 @@ All numbers come from real CI runs. Details and links are in [docs/scorecard.md]
 | UI / API | 25 UI + integration tests, 12 API tests (14 APIs, positive and negative) |
 | Smoke stability | 4 runs on one commit: 3 passed; 1 was blocked by the site (HTTP 403), triaged and documented |
 | RCA on known injected faults | 3 / 3 correct (FI-01 `TEST_SCRIPT_DEFECT`, FI-02 `ENVIRONMENT_OR_NETWORK`, FI-03 `TIMING_OR_FLAKINESS`) |
+| AI second opinion | 3 / 3 agreed with the rules on FI-03; median 5.9 s and about $0.012 per call (run 52469643330) |
 | Time to triage | About 6 minutes from failure to recorded decision (FI-01 and FI-02) |
 | Offline RCA and security unit tests | 22 / 22 |
 | Scheduled runs | 2 / 2 passed (26 Dec 2026). GitHub started them 4–5 hours after the scheduled time; see the scorecard |
@@ -335,7 +336,7 @@ Playwright JSON ─► collect.ts ─► bundle.json ─► classify.ts (determi
 
 **Output** follows the JSON schema [tools/rca/rca-record.schema.json](tools/rca/rca-record.schema.json).
 
-**AI is optional.** With no `AI_API_KEY` (or `AI_DISABLED=true`), RCA is fully deterministic and still writes the same JSON and Markdown. When a key is present (never on PR runs), the model sees only a small, sanitised, clipped evidence summary, and its answer must match a schema. The AI **cannot** upgrade an injected fault to `PRODUCT_DEFECT`. If it disagrees with the rules, confidence goes down and the record is flagged for review. So far no key has been configured, so every RCA in this repository is deterministic (see [docs/ai-policy.md](docs/ai-policy.md)).
+**AI is optional.** With no `AI_API_KEY` (or `AI_DISABLED=true`), RCA is fully deterministic and still writes the same JSON and Markdown. When a key is present (never on PR runs), the model sees only a small, sanitised, clipped evidence summary, and its answer must match a schema. The AI **cannot** upgrade an injected fault to `PRODUCT_DEFECT`. If it disagrees with the rules, confidence goes down and the record is flagged for review. The first AI-assisted run (FI-03 × 3, run 52469643330) gave 3 / 3 valid opinions that agreed with the rules, at a median 5.9 s and about $0.012 per call; see [docs/ai-policy.md](docs/ai-policy.md) and [docs/rca-evidence/fi-03-ai-run/](docs/rca-evidence/fi-03-ai-run/).
 
 ---
 
@@ -416,7 +417,7 @@ docs/                              submission documents (below)
 - **Chromium only**, to keep load low. No cross-browser, mobile, visual or accessibility checks.
 - **Invoice format is undocumented:** the amount is checked only when it can be parsed.
 - **Search relevance oracle** is "the name contains the term".
-- **RCA rules are heuristics.** Every record is a hypothesis that needs human review. The AI second opinion has not been measured yet (no key configured).
+- **RCA rules are heuristics.** Every record is a hypothesis that needs human review. The AI second opinion has been measured on one fault type only (FI-03, 3 calls), so its agreement rate is not yet representative.
 - **Timing RCA depends on the fault label:** FI-03 was classified correctly because the test is labelled FI-03. A real, unlabelled slowdown would probably be classified as a locator problem (see `docs/fault-injection.md`).
 
 ---

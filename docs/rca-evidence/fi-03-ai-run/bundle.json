@@ -1,0 +1,309 @@
+{
+  "run": {
+    "generatedAt": "2026-12-29T07:06:05.289Z",
+    "commitSha": "6a6f48456830cdda26ed8fbfee99ae0da381b1c4",
+    "branch": "main",
+    "event": "workflow_dispatch",
+    "runUrl": "https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52469643330",
+    "baseRef": "HEAD~1",
+    "changedFiles": [
+      "README.md",
+      "docs/fault-injection.md",
+      "docs/prompt-log.md",
+      "docs/rca-evidence/README.md",
+      "docs/rca-evidence/fi-03-timing-fault/bundle.json",
+      "docs/rca-evidence/fi-03-timing-fault/rca-report.json",
+      "docs/rca-evidence/fi-03-timing-fault/rca-summary.md",
+      "docs/scorecard.md",
+      "docs/traceability.csv"
+    ],
+    "reportFound": true,
+    "stats": {
+      "startTime": "2026-12-29T07:05:22.179Z",
+      "duration": 42177.966,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 3,
+      "flaky": 0,
+      "durationMs": 42178
+    }
+  },
+  "failures": [
+    {
+      "id": "tests/fault-injection/network-and-timing.spec.ts:24:fault-injection",
+      "title": "FI-03 timing fault: delayed add-to-cart response",
+      "titlePath": [
+        "fault-injection/network-and-timing.spec.ts",
+        "FI-03 timing fault: delayed add-to-cart response"
+      ],
+      "file": "tests/fault-injection/network-and-timing.spec.ts",
+      "line": 24,
+      "project": "fault-injection",
+      "scenarioIds": [
+        "AE-11"
+      ],
+      "risk": "P0",
+      "outcome": "unexpected",
+      "attempts": 1,
+      "passedOnRetry": false,
+      "firstError": {
+        "message": "Error: FI-03 modal within default expect timeout\n\nexpect(locator).toBeVisible() failed\n\nLocator:  locator('#cartModal')\nExpected: visible\nReceived: hidden\nTimeout:  10000ms\n\nCall log:\n  - FI-03 modal within default expect timeout locator('#cartModal') with timeout 10000ms\n  - waiting for locator('#cartModal')\n    23 × locator resolved to <div id=\"cartModal\" class=\"modal fade\">…</div>\n       - unexpected value \"hidden\"\n",
+        "stack": "Error: FI-03 modal within default expect timeout\n\nexpect(locator).toBeVisible() failed\n\nLocator:  locator('#cartModal')\nExpected: visible\nReceived: hidden\nTimeout:  10000ms\n\nCall log:\n  - FI-03 modal within default expect timeout locator('#cartModal') with timeout 10000ms\n  - waiting for locator('#cartModal')\n    23 × locator resolved to <div id=\"cartModal\" class=\"modal fade\">…</div>\n       - unexpected value \"hidden\"\n\n    at /home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts:40:81",
+        "location": "tests/fault-injection/network-and-timing.spec.ts:40"
+      },
+      "artifacts": {
+        "trace": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/trace.zip",
+        "screenshot": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/test-failed-1.png",
+        "video": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/video.webm",
+        "other": [
+          "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/error-context.md"
+        ]
+      },
+      "evidence": {
+        "scenario": [
+          "@AE-11",
+          "@P0",
+          "@fault-injection"
+        ],
+        "pageUrlAtFailure": "https://automationexercise.com/products",
+        "blockPage": null,
+        "consoleErrors": [
+          "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Roboto:400,300,400italic,500,700,100'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Open+Sans:400,800,300,600,700'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Abel'. This request has been blocked; the content must be served over HTTPS."
+        ],
+        "requestFailures": [
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          }
+        ],
+        "httpErrors": [],
+        "annotations": [
+          {
+            "type": "fault-injection",
+            "description": "FI-03",
+            "location": {
+              "file": "/home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts",
+              "line": 24,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "type": "fault-injection",
+          "description": "FI-03",
+          "location": {
+            "file": "/home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts",
+            "line": 24,
+            "column": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "tests/fault-injection/network-and-timing.spec.ts:24:fault-injection",
+      "title": "FI-03 timing fault: delayed add-to-cart response",
+      "titlePath": [
+        "fault-injection/network-and-timing.spec.ts",
+        "FI-03 timing fault: delayed add-to-cart response"
+      ],
+      "file": "tests/fault-injection/network-and-timing.spec.ts",
+      "line": 24,
+      "project": "fault-injection",
+      "scenarioIds": [
+        "AE-11"
+      ],
+      "risk": "P0",
+      "outcome": "unexpected",
+      "attempts": 1,
+      "passedOnRetry": false,
+      "firstError": {
+        "message": "Error: FI-03 modal within default expect timeout\n\nexpect(locator).toBeVisible() failed\n\nLocator:  locator('#cartModal')\nExpected: visible\nReceived: hidden\nTimeout:  10000ms\n\nCall log:\n  - FI-03 modal within default expect timeout locator('#cartModal') with timeout 10000ms\n  - waiting for locator('#cartModal')\n    23 × locator resolved to <div id=\"cartModal\" class=\"modal fade\">…</div>\n       - unexpected value \"hidden\"\n",
+        "stack": "Error: FI-03 modal within default expect timeout\n\nexpect(locator).toBeVisible() failed\n\nLocator:  locator('#cartModal')\nExpected: visible\nReceived: hidden\nTimeout:  10000ms\n\nCall log:\n  - FI-03 modal within default expect timeout locator('#cartModal') with timeout 10000ms\n  - waiting for locator('#cartModal')\n    23 × locator resolved to <div id=\"cartModal\" class=\"modal fade\">…</div>\n       - unexpected value \"hidden\"\n\n    at /home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts:40:81",
+        "location": "tests/fault-injection/network-and-timing.spec.ts:40"
+      },
+      "artifacts": {
+        "trace": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat1/trace.zip",
+        "screenshot": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat1/test-failed-1.png",
+        "video": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat1/video.webm",
+        "other": [
+          "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat1/error-context.md"
+        ]
+      },
+      "evidence": {
+        "scenario": [
+          "@AE-11",
+          "@P0",
+          "@fault-injection"
+        ],
+        "pageUrlAtFailure": "https://automationexercise.com/products",
+        "blockPage": null,
+        "consoleErrors": [
+          "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Roboto:400,300,400italic,500,700,100'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Open+Sans:400,800,300,600,700'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Abel'. This request has been blocked; the content must be served over HTTPS."
+        ],
+        "requestFailures": [
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          }
+        ],
+        "httpErrors": [],
+        "annotations": [
+          {
+            "type": "fault-injection",
+            "description": "FI-03",
+            "location": {
+              "file": "/home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts",
+              "line": 24,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "type": "fault-injection",
+          "description": "FI-03",
+          "location": {
+            "file": "/home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts",
+            "line": 24,
+            "column": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "tests/fault-injection/network-and-timing.spec.ts:24:fault-injection",
+      "title": "FI-03 timing fault: delayed add-to-cart response",
+      "titlePath": [
+        "fault-injection/network-and-timing.spec.ts",
+        "FI-03 timing fault: delayed add-to-cart response"
+      ],
+      "file": "tests/fault-injection/network-and-timing.spec.ts",
+      "line": 24,
+      "project": "fault-injection",
+      "scenarioIds": [
+        "AE-11"
+      ],
+      "risk": "P0",
+      "outcome": "unexpected",
+      "attempts": 1,
+      "passedOnRetry": false,
+      "firstError": {
+        "message": "Error: FI-03 modal within default expect timeout\n\nexpect(locator).toBeVisible() failed\n\nLocator:  locator('#cartModal')\nExpected: visible\nReceived: hidden\nTimeout:  10000ms\n\nCall log:\n  - FI-03 modal within default expect timeout locator('#cartModal') with timeout 10000ms\n  - waiting for locator('#cartModal')\n    23 × locator resolved to <div id=\"cartModal\" class=\"modal fade\">…</div>\n       - unexpected value \"hidden\"\n",
+        "stack": "Error: FI-03 modal within default expect timeout\n\nexpect(locator).toBeVisible() failed\n\nLocator:  locator('#cartModal')\nExpected: visible\nReceived: hidden\nTimeout:  10000ms\n\nCall log:\n  - FI-03 modal within default expect timeout locator('#cartModal') with timeout 10000ms\n  - waiting for locator('#cartModal')\n    23 × locator resolved to <div id=\"cartModal\" class=\"modal fade\">…</div>\n       - unexpected value \"hidden\"\n\n    at /home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts:40:81",
+        "location": "tests/fault-injection/network-and-timing.spec.ts:40"
+      },
+      "artifacts": {
+        "trace": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat2/trace.zip",
+        "screenshot": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat2/test-failed-1.png",
+        "video": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat2/video.webm",
+        "other": [
+          "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection-repeat2/error-context.md"
+        ]
+      },
+      "evidence": {
+        "scenario": [
+          "@AE-11",
+          "@P0",
+          "@fault-injection"
+        ],
+        "pageUrlAtFailure": "https://automationexercise.com/products",
+        "blockPage": null,
+        "consoleErrors": [
+          "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Roboto:400,300,400italic,500,700,100'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Open+Sans:400,800,300,600,700'. This request has been blocked; the content must be served over HTTPS.",
+          "Mixed Content: The page at 'https://automationexercise.com/products' was loaded over HTTPS, but requested an insecure stylesheet 'http://fonts.googleapis.com/css?family=Abel'. This request has been blocked; the content must be served over HTTPS."
+        ],
+        "requestFailures": [
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          },
+          {
+            "method": "GET",
+            "url": "http://fonts.googleapis.com/css",
+            "resourceType": "stylesheet",
+            "firstParty": false,
+            "failure": "mixed-content"
+          }
+        ],
+        "httpErrors": [],
+        "annotations": [
+          {
+            "type": "fault-injection",
+            "description": "FI-03",
+            "location": {
+              "file": "/home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts",
+              "line": 24,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "type": "fault-injection",
+          "description": "FI-03",
+          "location": {
+            "file": "/home/runner/work/AI-Automation/AI-Automation/tests/fault-injection/network-and-timing.spec.ts",
+            "line": 24,
+            "column": 1
+          }
+        }
+      ]
+    }
+  ]
+}
