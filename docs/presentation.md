@@ -47,7 +47,7 @@ Presenter: Naheed Akhtar. Each slide lists what to say and what to show from the
 | FI-02 network fault | Add-to-cart request aborted in the test | `ENVIRONMENT_OR_NETWORK` 0.8, `PRODUCT_DEFECT` ruled out | Accepted; control run passed |
 | FI-03 timing fault | Add-to-cart response delayed 12 s | `TIMING_OR_FLAKINESS` 0.8, 3 / 3 reproduced | Accepted; 3 s delay passed 3 / 3 (isolation) |
 
-- **Say what went wrong too:** smoke run 2 was a site block that the rules first labelled as locator changes (4 / 7 wrong); the rules were fixed and replayed (7 / 7). FI-03 was right only because of its label; the fix (pending-request evidence) is now in the rules and tests.
+- **Say what went wrong too:** smoke run 2 was a site block that the rules first labelled as locator changes (4 / 7 wrong); the rules were fixed and replayed (7 / 7). FI-03 was right only because of its label; the fix (pending-request evidence) is now in the rules and was confirmed in CI run 52502804586 (correct without the label, locator 0).
 - **Show:** [fault-injection.md](fault-injection.md); [prompt-log.md](prompt-log.md) entries #4, #5, #7.
 
 ## 7. Security and governance (0:45)
@@ -57,4 +57,4 @@ Presenter: Naheed Akhtar. Each slide lists what to say and what to show from the
 ## 8. Metrics, limitations, next steps (1:00)
 - **Metrics:** 46 / 46 executed tests passed in the full run (1 flaky, AE-14, HTTP 503); 3 / 3 known faults classified correctly; triage about 6 minutes; 36 offline RCA/security tests.
 - **Limitations:** public site blocks local runs, so evidence is CI-only; Chromium only; the AI was measured on one fault type (3 calls); rules are heuristics.
-- **Next steps:** AI runs on FI-01 and FI-02 to widen the agreement sample; per-category accuracy on a labelled set of real failures; keyless CI sign-in instead of a stored API key.
+- **Next steps:** an AI run on FI-01 to widen the agreement sample (FI-02 and FI-03 done: 5 / 5 agree); per-category accuracy on a labelled set of real failures; keyless CI sign-in instead of a stored API key.

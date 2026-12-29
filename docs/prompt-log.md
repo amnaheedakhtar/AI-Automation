@@ -105,3 +105,11 @@ Good candidates from this project:
 - **Problem found / risk:** The pending-request capture cannot be checked locally (the site blocks local runs); the old FI-03 bundles have no `pendingRequests`, so their replay still shows the locator runner-up. Simulated AI replies prove the merge rules, not the model's quality. The release hint is advice only; the reviewer still decides.
 - **Evidence (file / commit / run):** branch `feat/score-improvements`; `npm run check` passes; 36 / 36 RCA unit tests; replay of the 5 committed bundles gives the documented verdicts; quality step on the real AI artifact of run 52469643330 gives 3 / 3 agreement, median 5903 ms, $0.0351. To confirm after merge: a new FI-03 run with the pending-request evidence.
 - **Decision:** pending the reviewer's review of the pull request — reviewer: Naheed Akhtar
+
+### #10 — FI-02 with AI, and FI-03 without depending on its label
+- **Date / tool / model:** 2026-12-29 / Claude Code (VS Code) / Claude Opus 5.5; RCA model `claude-sonnet-5-5`
+- **Prompt (sanitised):** "FI-02 RUN: …52501751493 FI-03 RUN: …52502804586"
+- **AI output (summary):** Read both downloaded reports. FI-02: rules and AI both `ENVIRONMENT_OR_NETWORK` 0.8, merged 0.85, 5.1 s, $0.0115. FI-03: the new evidence shows `GET /add_to_cart/1` still waiting after 10.1 s; `LOCATOR_OR_UI_CHANGE` fell from 0.6 to 0; rules and AI both `TIMING_OR_FLAKINESS` 0.8, merged 0.85, 5.5 s, $0.0120. Replayed the FI-03 bundle with the label removed: `TIMING_OR_FLAKINESS` 0.75, locator 0.
+- **Problem found / risk:** The FI-02 AI opinion suggested the assertion might be wrong if the test were meant to check graceful handling; checked the spec: the test is meant to fail when the modal does not appear, so the caveat does not apply. Agreement is now 5 / 5, but all on known injected faults; it says nothing yet about real, unlabelled failures. A request that finishes just before the timeout is not recorded as pending.
+- **Evidence (file / commit / run):** `docs/rca-evidence/fi-02-ai-run/`, `docs/rca-evidence/fi-03-pending-evidence/`; runs https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52501751493 and https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52502804586 (commit `d4929bc`).
+- **Decision:** pending reviewer — reviewer: Naheed Akhtar

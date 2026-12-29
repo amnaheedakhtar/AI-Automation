@@ -421,7 +421,7 @@ docs/                              submission documents (below)
 - **Invoice format is undocumented:** the amount is checked only when it can be parsed.
 - **Search relevance oracle** is "the name contains the term".
 - **RCA rules are heuristics.** Every record is a hypothesis that needs human review. The AI second opinion has been measured on one fault type only (FI-03, 3 calls), so its agreement rate is not yet representative.
-- **Timing RCA and the fault label:** FI-03 was first classified correctly only because the test is labelled FI-03. Since 2026-12-29 the fixture records requests still waiting for a response when a test fails, and a first-party request pending for 5 s or more counts as timing evidence, so an unlabelled slowdown is no longer read as a locator problem (offline tests cover it; not yet seen in a CI run).
+- **Timing RCA and the fault label:** FI-03 was first classified correctly only because the test is labelled FI-03. Since 2026-12-29 the fixture records requests still waiting for a response when a test fails, and a first-party request pending for 5 s or more counts as timing evidence, so an unlabelled slowdown is no longer read as a locator problem (confirmed in CI run 52502804586: the add-to-cart request was still waiting after 10.1 s; without the label the verdict is still `TIMING_OR_FLAKINESS` 0.75). Remaining limit: a slow request that finishes just before the timeout is not recorded as pending.
 
 ---
 

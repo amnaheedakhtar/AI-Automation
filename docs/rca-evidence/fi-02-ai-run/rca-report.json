@@ -1,0 +1,167 @@
+{
+  "run": {
+    "generatedAt": "2026-12-29T10:33:32.903Z",
+    "commitSha": "d4929bccb2e241731ab79563ef2cf45f34838f69",
+    "branch": "main",
+    "event": "workflow_dispatch",
+    "runUrl": "https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52501751493",
+    "baseRef": "HEAD~1",
+    "changedFiles": [
+      ".github/workflows/playwright.yml",
+      "README.md",
+      "agents/orchestrator.md",
+      "docs/ai-policy.md",
+      "docs/architecture.md",
+      "docs/fault-injection.md",
+      "docs/presentation.md",
+      "docs/prompt-log.md",
+      "docs/scorecard.md",
+      "docs/security-controls.md",
+      "package.json",
+      "skills/rca.md",
+      "src/fixtures/test.ts",
+      "tools/rca/ai.ts",
+      "tools/rca/analyze.ts",
+      "tools/rca/classify.spec.ts",
+      "tools/rca/classify.ts",
+      "tools/rca/merge-and-report.spec.ts",
+      "tools/rca/quality.ts",
+      "tools/rca/types.ts"
+    ],
+    "reportFound": true,
+    "stats": {
+      "startTime": "2026-12-29T10:33:16.184Z",
+      "duration": 16223.136,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0,
+      "durationMs": 16223
+    }
+  },
+  "mode": "AI-assisted (anthropic/claude-sonnet-5-5) + deterministic rules",
+  "summary": {
+    "failures": 1,
+    "byClassification": {
+      "ENVIRONMENT_OR_NETWORK": 1
+    }
+  },
+  "records": [
+    {
+      "scenario_id": "AE-11",
+      "test": "fault-injection/network-and-timing.spec.ts > FI-02 network fault: add-to-cart request aborted",
+      "location": "tests/fault-injection/network-and-timing.spec.ts:11",
+      "classification": "ENVIRONMENT_OR_NETWORK",
+      "confidence": 0.85,
+      "status": "HYPOTHESIS_PENDING_REVIEW",
+      "business_severity": "high",
+      "symptom": "Error: expect(locator).toBeVisible() failed | Expected: visible | Received: hidden",
+      "first_failure": "src/pages/ProductsPage.ts:65",
+      "evidence": [
+        {
+          "type": "trace",
+          "path": "test-results/network-and-timing-FI-02-n-ab26a-add-to-cart-request-aborted-fault-injection/trace.zip"
+        },
+        {
+          "type": "screenshot",
+          "path": "test-results/network-and-timing-FI-02-n-ab26a-add-to-cart-request-aborted-fault-injection/test-failed-1.png"
+        },
+        {
+          "type": "video",
+          "path": "test-results/network-and-timing-FI-02-n-ab26a-add-to-cart-request-aborted-fault-injection/video.webm"
+        },
+        {
+          "type": "failing-assertion",
+          "path": "src/pages/ProductsPage.ts:65"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(first-party)",
+          "detail": "GET https://automationexercise.com/add_to_cart/1 -> net::ERR_FAILED"
+        },
+        {
+          "type": "http-error",
+          "detail": "GET https://automationexercise.com/get_product_picture/31 -> 503"
+        },
+        {
+          "type": "http-error",
+          "detail": "GET https://automationexercise.com/get_product_picture/22 -> 503"
+        },
+        {
+          "type": "http-error",
+          "detail": "GET https://automationexercise.com/get_product_picture/13 -> 503"
+        },
+        {
+          "type": "code-diff",
+          "detail": "test/src files changed since base ref (see run.changedFiles)"
+        }
+      ],
+      "hypotheses": [
+        {
+          "category": "ENVIRONMENT_OR_NETWORK",
+          "score": 0.8,
+          "evidence_for": [
+            "1 first-party request failure(s) in rca-evidence"
+          ],
+          "evidence_against": [
+            "3 failed image/font/style request(s) ignored: page noise that cannot explain the assertion"
+          ]
+        },
+        {
+          "category": "PRODUCT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "test-controlled fault injection (FI-02) — not a product defect"
+          ]
+        },
+        {
+          "category": "LOCATOR_OR_UI_CHANGE",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "element missing is explained by failed request"
+          ]
+        }
+      ],
+      "alternatives": [],
+      "validation": "Re-run isolated (npx playwright test tests/fault-injection/network-and-timing.spec.ts:11 --project=fault-injection --repeat-each=3 --retries=0); open trace (npx playwright show-trace test-results/network-and-timing-FI-02-n-ab26a-add-to-cart-request-aborted-fault-injection/trace.zip); compare with diff HEAD~1..HEAD.",
+      "reproduction": "npx playwright test tests/fault-injection/network-and-timing.spec.ts:11 --project=fault-injection --repeat-each=3 --retries=0",
+      "recommended_action": "Expected failure: test-controlled fault injection (FI-02). No fix and no re-run needed; confirm the classification and record the decision in docs/fault-injection.md.",
+      "owner": "QA automation engineer (reviewer)",
+      "injected_fault": "FI-02",
+      "ai": {
+        "mode": "ai-assisted",
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5",
+        "latency_ms": 5117,
+        "opinion": {
+          "classification": "ENVIRONMENT_OR_NETWORK",
+          "confidence": 0.8,
+          "rationale": "The test FI-02 carries a fault-injection annotation and aborts the add-to-cart request. The first-party XHR https://automationexercise.com/add_to_cart/1 failed with net::ERR_FAILED, so #cartModal never became visible (23 polls, always hidden). The failure is a direct consequence of the injected network abort, so it is test-controlled and not a product defect. The mixed-content font failures, the 503 product images and the ERR_BLOCKED_BY_CLIENT console error are unrelated page noise that cannot explain a hidden cart modal. One caveat: the test's expected outcome is unclear. If FI-02 is meant to assert graceful handling of the abort (for example an error message) and not the modal, the assertion itself may be wrong, which would make this a TEST_SCRIPT_DEFECT. The spec source was not provided, so that is unverified.",
+          "alternatives": [
+            "TEST_SCRIPT_DEFECT: the assertion expects the modal even though the test deliberately aborts the request",
+            "THIRD_PARTY_DEPENDENCY: unlikely, the failing request is first-party",
+            "PRODUCT_DEFECT: ruled out because of the fault-injection annotation"
+          ],
+          "validation": "Read the FI-02 spec at network-and-timing.spec.ts:11 to confirm what outcome is expected when the request is aborted. Check the trace to confirm the abort is injected through route.abort. Run the same test without the injection and confirm #cartModal becomes visible.",
+          "recommended_action": "Treat this as an expected result of the injected fault. Update the FI-02 assertion to check the intended degraded behavior (no modal, an error state, or a retry) rather than modal visibility, and confirm the spec's expectation matches the fault-injection docs."
+        },
+        "agreement": "agrees"
+      },
+      "flags": [],
+      "requires_human_approval": true
+    }
+  ]
+}
