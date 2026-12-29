@@ -1,0 +1,3 @@
+{"ts":"2026-12-29T10:39:42.227Z","step":"analyze-start","failures":1,"mode":"AI-assisted (anthropic/claude-sonnet-5-5) + deterministic rules","commit":"d4929bccb2e241731ab79563ef2cf45f34838f69"}
+{"ts":"2026-12-29T10:39:47.689Z","step":"ai-opinion","test":"tests/fault-injection/network-and-timing.spec.ts:24:fault-injection","provider":"anthropic","model":"claude-sonnet-5-5","promptHash":"d7e2c3e51c3614e1","promptFile":"tests_fault-injection_network-and-timing.spec.ts_24_fault-injection","latencyMs":5458,"inputTokens":2447,"outputTokens":708,"outcome":"ok","classification":"TIMING_OR_FLAKINESS"}
+{"ts":"2026-12-29T10:39:47.690Z","step":"analyze-end","classifications":{"TIMING_OR_FLAKINESS":1}}

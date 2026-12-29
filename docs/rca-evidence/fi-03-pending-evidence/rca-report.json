@@ -1,0 +1,163 @@
+{
+  "run": {
+    "generatedAt": "2026-12-29T10:39:41.681Z",
+    "commitSha": "d4929bccb2e241731ab79563ef2cf45f34838f69",
+    "branch": "main",
+    "event": "workflow_dispatch",
+    "runUrl": "https://github.com/amnaheedakhtar/AI-Automation/actions/runs/52502804586",
+    "baseRef": "HEAD~1",
+    "changedFiles": [
+      ".github/workflows/playwright.yml",
+      "README.md",
+      "agents/orchestrator.md",
+      "docs/ai-policy.md",
+      "docs/architecture.md",
+      "docs/fault-injection.md",
+      "docs/presentation.md",
+      "docs/prompt-log.md",
+      "docs/scorecard.md",
+      "docs/security-controls.md",
+      "package.json",
+      "skills/rca.md",
+      "src/fixtures/test.ts",
+      "tools/rca/ai.ts",
+      "tools/rca/analyze.ts",
+      "tools/rca/classify.spec.ts",
+      "tools/rca/classify.ts",
+      "tools/rca/merge-and-report.spec.ts",
+      "tools/rca/quality.ts",
+      "tools/rca/types.ts"
+    ],
+    "reportFound": true,
+    "stats": {
+      "startTime": "2026-12-29T10:39:26.756Z",
+      "duration": 14534.162,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0,
+      "durationMs": 14534
+    }
+  },
+  "mode": "AI-assisted (anthropic/claude-sonnet-5-5) + deterministic rules",
+  "summary": {
+    "failures": 1,
+    "byClassification": {
+      "TIMING_OR_FLAKINESS": 1
+    }
+  },
+  "records": [
+    {
+      "scenario_id": "AE-11",
+      "test": "fault-injection/network-and-timing.spec.ts > FI-03 timing fault: delayed add-to-cart response",
+      "location": "tests/fault-injection/network-and-timing.spec.ts:24",
+      "classification": "TIMING_OR_FLAKINESS",
+      "confidence": 0.85,
+      "status": "HYPOTHESIS_PENDING_REVIEW",
+      "business_severity": "high",
+      "symptom": "Error: FI-03 modal within default expect timeout | Expected: visible | Received: hidden",
+      "first_failure": "tests/fault-injection/network-and-timing.spec.ts:40",
+      "evidence": [
+        {
+          "type": "trace",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/trace.zip"
+        },
+        {
+          "type": "screenshot",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/test-failed-1.png"
+        },
+        {
+          "type": "video",
+          "path": "test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/video.webm"
+        },
+        {
+          "type": "failing-assertion",
+          "path": "tests/fault-injection/network-and-timing.spec.ts:40"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "request-failure(third-party)",
+          "detail": "GET http://fonts.googleapis.com/css -> mixed-content"
+        },
+        {
+          "type": "pending-request",
+          "detail": "GET https://automationexercise.com/add_to_cart/1 still waiting for a response after 10.1 s"
+        },
+        {
+          "type": "code-diff",
+          "detail": "test/src files changed since base ref (see run.changedFiles)"
+        }
+      ],
+      "hypotheses": [
+        {
+          "category": "TIMING_OR_FLAKINESS",
+          "score": 0.8,
+          "evidence_for": [
+            "test-controlled response delay (FI-03 annotation)",
+            "waited element never appeared while a first-party request was pending: GET https://automationexercise.com/add_to_cart/1 still waiting for a response after 10.1 s"
+          ],
+          "evidence_against": []
+        },
+        {
+          "category": "LOCATOR_OR_UI_CHANGE",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "the page was still waiting for a response (GET https://automationexercise.com/add_to_cart/1 still waiting for a response after 10.1 s): the element may not have appeared yet"
+          ]
+        },
+        {
+          "category": "PRODUCT_DEFECT",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "test-controlled fault injection (FI-03) — not a product defect"
+          ]
+        },
+        {
+          "category": "ENVIRONMENT_OR_NETWORK",
+          "score": 0,
+          "evidence_for": [],
+          "evidence_against": [
+            "3 failed image/font/style request(s) ignored: page noise that cannot explain the assertion",
+            "no request failures or network errors captured"
+          ]
+        }
+      ],
+      "alternatives": [],
+      "validation": "Re-run isolated (npx playwright test tests/fault-injection/network-and-timing.spec.ts:24 --project=fault-injection --repeat-each=3 --retries=0); open trace (npx playwright show-trace test-results/network-and-timing-FI-03-t-c9530-elayed-add-to-cart-response-fault-injection/trace.zip); compare with diff HEAD~1..HEAD.",
+      "reproduction": "npx playwright test tests/fault-injection/network-and-timing.spec.ts:24 --project=fault-injection --repeat-each=3 --retries=0",
+      "recommended_action": "Expected failure: test-controlled fault injection (FI-03). No fix and no re-run needed; confirm the classification and record the decision in docs/fault-injection.md.",
+      "owner": "QA automation engineer (reviewer)",
+      "injected_fault": "FI-03",
+      "ai": {
+        "mode": "ai-assisted",
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5",
+        "latency_ms": 5458,
+        "opinion": {
+          "classification": "TIMING_OR_FLAKINESS",
+          "confidence": 0.8,
+          "rationale": "The test carries a fault-injection annotation (FI-03), so the delayed add-to-cart response is test-controlled and not a product defect. The assertion expect(#cartModal).toBeVisible() failed after 10000ms (received hidden, 23 polls). The first-party XHR GET https://automationexercise.com/add_to_cart/1 was still pending at 10053 ms, so the modal had no response to trigger it. The injected delay therefore appears to exceed the default 10s expect timeout. The locator resolved to the element, which argues against a locator or UI change. The mixed-content font/stylesheet failures (fonts.googleapis.com, third-party) and the ERR_BLOCKED_BY_CLIENT console error are unrelated page noise. No HTTP errors were captured. Whether the test intends the delay to exceed the timeout, or whether the delay value or timeout is misconfigured, is not confirmed from this evidence; the trace was not inspected here.",
+          "alternatives": [
+            "TEST_SCRIPT_DEFECT: injected delay is longer than the expect timeout, or the test's assertion timeout is mis-set for this scenario",
+            "ENVIRONMENT_OR_NETWORK: slow upstream response, though no network errors were captured",
+            "UNKNOWN: if the intended delay/timeout relationship for FI-03 is not documented"
+          ],
+          "validation": "Check the FI-03 delay value at network-and-timing.spec.ts:24 against the expect timeout, and review the trace to confirm when the route was fulfilled. Re-run with expect timeout greater than the injected delay; the modal should appear once the response arrives. Also review docs/fault-injection.md for the expected outcome.",
+          "recommended_action": "Align the FI-03 assertion timeout with the injected delay (or reduce the delay) so the test verifies the modal appears after the delayed response. Do not file a product bug. Ignore the Google Fonts mixed-content noise."
+        },
+        "agreement": "agrees"
+      },
+      "flags": [],
+      "requires_human_approval": true
+    }
+  ]
+}
